@@ -1,13 +1,9 @@
-# 🧭 WEB20 팀 위키
+# WEB20 팀 위키
 
-> Boostcamp Web·Mobile 10기 | Group Project
->
-> **팀 구성:**
->
-> - J049 김시영 
-> - J116 박재성 
-> - J248 정희재 ([@RainWhales](https://github.com/RainWhales))
-> - J283 한지은 
+| J049 | J116 | J248 | J283 |
+|:-:|:-:|:-:|:-:|
+| <img src="https://avatars.githubusercontent.com/wfs0502" width="100" height="100"> | <img src="https://avatars.githubusercontent.com/gitjay3" width="100" height="100"> | <img src="https://avatars.githubusercontent.com/RainWhales" width="100" height="100"> | <img src="https://avatars.githubusercontent.com/hanpengbutt" width="100" height="100"> |
+| [김시영](https://github.com/wfs0502) | [박재성](https://github.com/gitjay3) | [정희재](https://github.com/RainWhales) | [한지은](https://github.com/hanpengbutt) |
 
 ---
 
