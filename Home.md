@@ -1,4 +1,4 @@
-## 20조 Team Canvas
+# 20조 Team Canvas
 ## 팀원 소개
 
 | J049 | J116 | J248 | J283 |
