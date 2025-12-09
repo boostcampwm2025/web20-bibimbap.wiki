@@ -1,10 +1,8 @@
 ## 🏠 [Home](Home)
 
 
-## 🔄 Process
-
-- [Git & Sprint Work Flow](Git-Project-Sprint-Work-Flow)
-- [최근회의록]()
+## 회의록
+- [1주차 (테오의 스프린트)]()
 
 
   - [2025-12-08](Process-Meeting-1208)
