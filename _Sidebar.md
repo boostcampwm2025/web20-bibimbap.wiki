@@ -5,10 +5,7 @@
 
 ## 회의록
 <details>
-<summary>
-
-### 1주차 (테오의 스프린트)
-</summary>
+<summary><strong>1주차 회의록</strong></summary>
 
 - [2025‐12‐08(월)]([회의록]-[2025‐12‐08(월)])
 - [2025‐12‐09(화)]([회의록]-[2025‐12‐09(화)])
@@ -18,10 +15,7 @@
 </details>
 
 <details>
-<summary>
-
-### 2주차
-</summary>
+<summary><strong>2주차 회의록</strong></summary>
 
 - [2025-12-15(월)]([회의록]-[2025-12-15(월)])
 </details>
