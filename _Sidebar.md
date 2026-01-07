@@ -5,7 +5,7 @@
 
 ## 회의록
 <details>
-<summary><strong>1주차 회의록</strong></summary>
+<summary><strong>1주차</strong></summary>
 
 - [2025‐12‐08(월)]([회의록]-[2025‐12‐08(월)])
 - [2025‐12‐09(화)]([회의록]-[2025‐12‐09(화)])
@@ -15,7 +15,7 @@
 </details>
 
 <details>
-<summary><strong>2주차 회의록</strong></summary>
+<summary><strong>2주차</strong></summary>
 
 - [2025-12-15(월)]([회의록]-[2025-12-15(월)])
 - [2025-12-16(화)]([회의록]-[2025-12-16(화)])
