@@ -125,14 +125,3 @@
 - 멋진 백엔드 개발자 되기
 
 <br>
-
-## 팀 일정 시간표
-
-### 1주차 (테오의 스프린트 기간)
-
-<img width="800" alt="image" src="https://github.com/user-attachments/assets/5a279938-726d-42e7-ae3e-14f7d42c94de" />
-
-<br>
-
-### 2주차 (프로토타입 기간)
-<img width="800" alt="image" src="https://github.com/user-attachments/assets/39854822-92c2-4f91-a2bd-bf9b0fe0f2b6" />
