@@ -56,7 +56,9 @@
 - [2026-01-09(금)]([회의록]-[2026‐01‐09(금)])
 
 </details>
-<summary><strong>3주차</strong></summary>
+
+<details>
+<summary><strong>4주차</strong></summary>
 
 - [2026‐01‐12(월)]([회의록]-[2026‐01‐12(월)])
 
