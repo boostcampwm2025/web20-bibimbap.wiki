@@ -90,6 +90,13 @@
 <br>
 
 ## [[트러블슈팅]]
+- [인프라 / Terraform](./트러블슈팅#인프라--terraform)
+- [배포 / CI/CD](./트러블슈팅#배포--cicd)
+- [백엔드 / NestJS](./트러블슈팅#백엔드--nestjs)
+- [프론트엔드 / React](./트러블슈팅#프론트엔드--react)
+- [모니터링 / Prometheus](./트러블슈팅#모니터링--prometheus)
+- [데이터베이스](./트러블슈팅#데이터베이스--postgresql--redis)
+- [Docker / 컨테이너](./트러블슈팅#docker--컨테이너)
 
 <br>
 
