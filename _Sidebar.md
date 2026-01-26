@@ -81,6 +81,13 @@
 
 </details>
 
+<details>
+<summary><strong>6주차</strong></summary>
+
+- [2026‐01‐26(월)]([회의록]-[2026‐01‐26(월)])
+
+</details>
+
 ## 트러블슈팅
 - [인프라 / Terraform](./트러블슈팅#인프라--terraform)
 - [배포 / CI/CD](./트러블슈팅#배포--cicd)
