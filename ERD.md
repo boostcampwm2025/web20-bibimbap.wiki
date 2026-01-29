@@ -20,8 +20,6 @@ erDiagram
 
     EventSlot ||--o{ Reservation : has
 
-    Reservation ||--o| ReservationOutbox : has
-
     User {
         uuid id PK
         string username "UNIQUE"
@@ -105,14 +103,6 @@ erDiagram
         int groupNumber
         ReservationStatus status
         datetime reservedAt
-    }
-
-    ReservationOutbox {
-        int id PK
-        int reservationId FK "UNIQUE"
-        json payload
-        string status
-        datetime createdAt
     }
 
     Template {
