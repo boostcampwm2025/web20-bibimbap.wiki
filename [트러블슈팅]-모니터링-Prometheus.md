@@ -275,4 +275,3 @@ k6 run -o experimental-prometheus-rw script.js
 
 ---
 
-[← 트러블슈팅 목차로 돌아가기](./트러블슈팅)
