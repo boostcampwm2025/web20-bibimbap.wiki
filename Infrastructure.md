@@ -3,13 +3,13 @@
 ## CI/CD Pipeline
 
 <p align="center">
-  <img src="./diagrams/cicd-overview.svg" width="440">
+  <img src="./diagrams/cicd-overview.svg" width="445">
 </p>
 
 ## Server Structure
 
 <p align="center">
-  <img src="./diagrams/infra-server-structure.svg" width="440">
+  <img src="./diagrams/infra-server-structure.svg" width="445">
 </p>
 
 ## Docker Containers

@@ -20,7 +20,7 @@
 ## 파이프라인 개요
 
 <p align="center">
-  <img src="./diagrams/cicd-overview.svg" width="440">
+  <img src="./diagrams/cicd-overview.svg" width="445">
 </p>
 
 | 단계 | 트리거 | 목적 |
@@ -113,7 +113,7 @@ concurrency:
 
 
 <p align="center">
-  <img src="./diagrams/cicd-cd-jobs.svg" width="440">
+  <img src="./diagrams/cicd-cd-jobs.svg" width="445">
 </p>
 
 
