@@ -46,7 +46,10 @@ deploy: "배포" {
   style.stroke: "#22c55e"
 }
 
-start -> add -> encrypt -> commit -> decision
-decision -> secret: 예
-decision -> deploy: 아니오
-secret -> deploy
+start -> add { style.stroke: "#3490ff" }
+add -> encrypt { style.stroke: "#3490ff" }
+encrypt -> commit { style.stroke: "#3490ff" }
+commit -> decision { style.stroke: "#f59e0b" }
+decision -> secret: 예 { style.stroke: "#f59e0b"; style.font-size: 24 }
+decision -> deploy: 아니오 { style.stroke: "#f59e0b"; style.font-size: 24 }
+secret -> deploy { style.stroke: "#ec4899" }

@@ -46,4 +46,9 @@ done: "✓ 롤백 완료" {
   style.stroke: "#22c55e"
 }
 
-start -> find -> env -> down -> up -> verify -> done
+start -> find { style.stroke: "#ef4444" }
+find -> env { style.stroke: "#f59e0b" }
+env -> down { style.stroke: "#3490ff" }
+down -> up { style.stroke: "#ef4444" }
+up -> verify { style.stroke: "#22c55e" }
+verify -> done { style.stroke: "#22c55e" }

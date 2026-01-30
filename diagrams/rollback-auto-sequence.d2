@@ -46,4 +46,9 @@ done: "✓ 서비스 복구" {
   style.stroke: "#22c55e"
 }
 
-fail -> detect -> rollback -> ssh -> script -> restore -> done
+fail -> detect { style.stroke: "#ef4444" }
+detect -> rollback { style.stroke: "#f59e0b" }
+rollback -> ssh { style.stroke: "#ef4444" }
+ssh -> script { style.stroke: "#3490ff" }
+script -> restore { style.stroke: "#ef4444" }
+restore -> done { style.stroke: "#22c55e" }

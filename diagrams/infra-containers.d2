@@ -37,10 +37,10 @@ Docker: "bookstcamp-network" {
     style.stroke: "#ec4899"
   }
 
-  nginx -> backend: /api/*
-  nginx -> frontend: /*
-  backend -> redis: queue/cache { style.stroke: "#ef4444" }
-  redis-exp -> redis: metrics { style.stroke: "#ec4899"; style.stroke-dash: 3 }
+  nginx -> backend: /api/* { style.stroke: "#3490ff"; style.font-size: 24 }
+  nginx -> frontend: /* { style.stroke: "#3490ff"; style.font-size: 24 }
+  backend -> redis: queue/cache { style.stroke: "#3490ff"; style.font-size: 24 }
+  redis-exp -> redis: metrics { style.stroke: "#ec4899"; style.stroke-dash: 3; style.font-size: 24 }
 }
 
 external: "bookstcamp-db (외부)" {
@@ -54,4 +54,4 @@ external: "bookstcamp-db (외부)" {
   }
 }
 
-Docker.backend -> external.postgres: DATABASE_URL { style.stroke: "#f59e0b" }
+Docker.backend -> external.postgres: DATABASE_URL { style.stroke: "#3490ff"; style.font-size: 24 }

@@ -52,4 +52,10 @@ done: "✓ 롤백 완료" {
   style.stroke: "#22c55e"
 }
 
-start -> find -> load -> down -> restore -> up -> verify -> done
+start -> find { style.stroke: "#ef4444" }
+find -> load { style.stroke: "#f59e0b" }
+load -> down { style.stroke: "#3490ff" }
+down -> restore { style.stroke: "#ef4444" }
+restore -> up { style.stroke: "#22c55e" }
+up -> verify { style.stroke: "#22c55e" }
+verify -> done { style.stroke: "#22c55e" }

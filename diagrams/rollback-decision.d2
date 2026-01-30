@@ -40,9 +40,9 @@ monitor: "모니터링 후 판단" {
   style.stroke: "#3490ff"
 }
 
-start -> q1
-q1 -> rollback: 예
-q1 -> q2: 아니오
-q2 -> rollback: 예
-q2 -> hotfix: 아니오 (UI 깨짐 등)
-q2 -> monitor: 아니오 (성능 저하)
+start -> q1 { style.stroke: "#f59e0b" }
+q1 -> rollback: 예 { style.stroke: "#ef4444"; style.font-size: 24 }
+q1 -> q2: 아니오 { style.stroke: "#ef4444"; style.font-size: 24 }
+q2 -> rollback: 예 { style.stroke: "#f59e0b"; style.font-size: 24 }
+q2 -> hotfix: 아니오 (UI 깨짐 등) { style.stroke: "#f59e0b"; style.font-size: 24 }
+q2 -> monitor: 아니오 (성능 저하) { style.stroke: "#f59e0b"; style.font-size: 24 }

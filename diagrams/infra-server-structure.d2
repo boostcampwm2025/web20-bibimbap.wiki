@@ -43,9 +43,9 @@ VPC: "VPC (10.0.0.0/16)" {
       style.stroke: "#ef4444"
     }
 
-    nginx -> backend: /api/*
-    nginx -> frontend: /*
-    backend -> redis
+    nginx -> backend: /api/* { style.stroke: "#3490ff"; style.font-size: 24 }
+    nginx -> frontend: /* { style.stroke: "#3490ff"; style.font-size: 24 }
+    backend -> redis { style.stroke: "#3490ff" }
   }
 
   DB: "bookstcamp-db" {
@@ -69,12 +69,12 @@ VPC: "VPC (10.0.0.0/16)" {
     grafana.class: grafana
     grafana.label: "Grafana\n:3000"
 
-    prometheus -> grafana
+    prometheus -> grafana { style.stroke: "#ec4899" }
   }
 
-  APP.backend -> DB.postgres: TCP
-  MON.prometheus -> APP.backend: scrape { style.stroke-dash: 3; style.stroke: "#ec4899" }
+  APP.backend -> DB.postgres: TCP { style.stroke: "#3490ff"; style.font-size: 24 }
+  MON.prometheus -> APP.backend: scrape { style.stroke-dash: 3; style.stroke: "#ec4899"; style.font-size: 24 }
 }
 
-internet -> VPC.APP.nginx: HTTPS
-internet -> VPC.MON.grafana: HTTPS { style.stroke: "#ec4899" }
+internet -> VPC.APP.nginx: HTTPS { style.stroke: "#71717a"; style.font-size: 24 }
+internet -> VPC.MON.grafana: HTTPS { style.stroke: "#71717a"; style.font-size: 24 }

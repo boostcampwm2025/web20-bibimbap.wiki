@@ -34,7 +34,7 @@ manual-ssh: "수동 배포 (서버)\nSSH + deploy.sh" {
   style.stroke: "#ef4444"
 }
 
-start -> question
-question -> auto: 일반
-question -> manual-gh: 긴급/재배포
-question -> manual-ssh: 특수 상황
+start -> question { style.stroke: "#71717a" }
+question -> auto: 일반 { style.stroke: "#f59e0b"; style.font-size: 24 }
+question -> manual-gh: 긴급/재배포 { style.stroke: "#f59e0b"; style.font-size: 24 }
+question -> manual-ssh: 특수 상황 { style.stroke: "#f59e0b"; style.font-size: 24 }

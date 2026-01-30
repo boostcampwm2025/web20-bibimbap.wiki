@@ -39,6 +39,6 @@ gate: "ci-success" {
   style.stroke: "#22c55e"
 }
 
-pr -> parallel
-parallel.lint -> gate
-parallel.build -> gate
+pr -> parallel { style.stroke: "#71717a" }
+parallel.lint -> gate { style.stroke: "#3490ff" }
+parallel.build -> gate { style.stroke: "#3490ff" }

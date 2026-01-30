@@ -52,8 +52,8 @@ acg: "ACG (Access Control)" {
   style.stroke: "#ef4444"
 }
 
-internet -> vpc.subnet.app: HTTPS 443
-internet -> vpc.subnet.mon: HTTP 3000 { style.stroke: "#ec4899" }
-vpc.subnet.app -> vpc.subnet.db: TCP 5432 { style.stroke: "#f59e0b" }
-vpc.subnet.mon -> vpc.subnet.app: scrape { style.stroke-dash: 3; style.stroke: "#ec4899" }
-acg -> vpc: 접근 제어 { style.stroke-dash: 3 }
+internet -> vpc.subnet.app: HTTPS 443 { style.stroke: "#71717a"; style.font-size: 24 }
+internet -> vpc.subnet.mon: HTTP 3000 { style.stroke: "#71717a"; style.font-size: 24 }
+vpc.subnet.app -> vpc.subnet.db: TCP 5432 { style.stroke: "#3490ff"; style.font-size: 24 }
+vpc.subnet.mon -> vpc.subnet.app: scrape { style.stroke-dash: 3; style.stroke: "#ec4899"; style.font-size: 24 }
+acg -> vpc: 접근 제어 { style.stroke-dash: 3; style.stroke: "#ef4444"; style.font-size: 24 }

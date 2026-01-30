@@ -34,7 +34,7 @@ backend: "Backend\n/api/metrics" {
   style.stroke: "#3490ff"
 }
 
-prometheus -> node-exp: scrape { style.stroke-dash: 3 }
-prometheus -> redis-exp: scrape { style.stroke-dash: 3 }
-prometheus -> backend: scrape { style.stroke-dash: 3 }
-prometheus -> grafana: data source
+prometheus -> node-exp: scrape { style.stroke-dash: 3; style.stroke: "#ec4899"; style.font-size: 24 }
+prometheus -> redis-exp: scrape { style.stroke-dash: 3; style.stroke: "#ec4899"; style.font-size: 24 }
+prometheus -> backend: scrape { style.stroke-dash: 3; style.stroke: "#ec4899"; style.font-size: 24 }
+prometheus -> grafana: data source { style.stroke: "#ec4899"; style.font-size: 24 }

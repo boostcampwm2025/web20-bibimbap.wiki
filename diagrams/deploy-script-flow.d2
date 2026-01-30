@@ -52,6 +52,10 @@ fail: "rollback.sh" {
   style.stroke: "#ef4444"
 }
 
-start -> pre -> backup -> pull -> rolling -> health
-health -> done: 성공
-health -> fail: 실패 { style.stroke-dash: 3 }
+start -> pre { style.stroke: "#71717a" }
+pre -> backup { style.stroke: "#3490ff" }
+backup -> pull { style.stroke: "#f59e0b" }
+pull -> rolling { style.stroke: "#22c55e" }
+rolling -> health { style.stroke: "#22c55e" }
+health -> done: 성공 { style.stroke: "#22c55e"; style.font-size: 24 }
+health -> fail: 실패 { style.stroke-dash: 3; style.stroke: "#ef4444"; style.font-size: 24 }

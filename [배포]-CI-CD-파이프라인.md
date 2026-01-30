@@ -222,14 +222,3 @@ Investigate: ssh user@host 'cd ~/bookstcamp && docker compose logs'
 | `GRAFANA_ADMIN_USER` | Grafana 관리자 ID |
 | `GRAFANA_ADMIN_PASSWORD` | Grafana 관리자 비밀번호 |
 
-<br>
-
----
-
-## 관련 문서
-
-- [배포 절차]([배포]-배포-절차) - 배포 스크립트 상세
-- [롤백 가이드]([배포]-롤백-가이드) - 수동 롤백 방법
-- [환경변수 관리]([배포]-환경변수-관리) - Secrets 관리
-- [배포 / CI/CD]([트러블슈팅]-배포-CI-CD) - 배포 관련 문제 해결
-

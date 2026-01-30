@@ -24,7 +24,8 @@ local: "로컬 개발" {
     style.stroke: "#22c55e"
   }
 
-  env-dev -> decrypt -> load
+  env-dev -> decrypt { style.stroke: "#3490ff" }
+  decrypt -> load { style.stroke: "#3490ff" }
 }
 
 ci: "GitHub Actions" {
@@ -47,8 +48,8 @@ ci: "GitHub Actions" {
     style.stroke: "#f59e0b"
   }
 
-  secrets -> script
-  key -> script
+  secrets -> script { style.stroke: "#f59e0b" }
+  key -> script { style.stroke: "#f59e0b" }
 }
 
 prod: "프로덕션" {
@@ -71,5 +72,6 @@ prod: "프로덕션" {
     style.stroke: "#22c55e"
   }
 
-  env-prod -> decrypt-prod -> container
+  env-prod -> decrypt-prod { style.stroke: "#22c55e" }
+  decrypt-prod -> container { style.stroke: "#22c55e" }
 }

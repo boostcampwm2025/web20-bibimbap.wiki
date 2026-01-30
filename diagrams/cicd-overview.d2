@@ -24,7 +24,7 @@ github: "GitHub" {
   develop: "develop" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
   main: "main" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
 
-  develop -> main: merge
+  develop -> main: merge { style.stroke: "#3490ff"; style.font-size: 24 }
 }
 
 ci: "CI" {
@@ -36,8 +36,8 @@ ci: "CI" {
   build: "build-docker"
   gate: "ci-success" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
 
-  lint -> gate
-  build -> gate
+  lint -> gate { style.stroke: "#3490ff" }
+  build -> gate { style.stroke: "#3490ff" }
 }
 
 cd: "CD" {
@@ -49,7 +49,7 @@ cd: "CD" {
   deploy: "deploy.sh"
   mon: "monitoring"
 
-  push -> deploy -> mon
+  push -> deploy -> mon { style.stroke: "#22c55e" }
 }
 
 server: "Production" {
@@ -64,9 +64,9 @@ rollback: "rollback.sh" {
   style.stroke: "#ef4444"
 }
 
-local -> github.develop: push
-github.develop -> ci: PR
-ci.gate -> github.main: approved
-github.main -> cd: trigger
-cd.deploy -> server
-cd.deploy -> rollback: fail { style.stroke-dash: 3; style.stroke: "#ef4444" }
+local -> github.develop: push { style.stroke: "#71717a"; style.font-size: 24 }
+github.develop -> ci: PR { style.stroke: "#3490ff"; style.font-size: 24 }
+ci.gate -> github.main: approved { style.stroke: "#22c55e"; style.font-size: 24 }
+github.main -> cd: trigger { style.stroke: "#22c55e"; style.font-size: 24 }
+cd.deploy -> server { style.stroke: "#22c55e" }
+cd.deploy -> rollback: fail { style.stroke-dash: 3; style.stroke: "#ef4444"; style.font-size: 24 }

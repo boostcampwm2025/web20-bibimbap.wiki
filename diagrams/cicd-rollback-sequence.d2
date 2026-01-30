@@ -40,4 +40,8 @@ done: "✓ 롤백 완료" {
   style.stroke: "#22c55e"
 }
 
-fail -> trigger -> ssh -> script -> restore -> done
+fail -> trigger { style.stroke: "#ef4444" }
+trigger -> ssh { style.stroke: "#f59e0b" }
+ssh -> script { style.stroke: "#3490ff" }
+script -> restore { style.stroke: "#ef4444" }
+restore -> done { style.stroke: "#22c55e" }

@@ -40,8 +40,8 @@ postgres: "PostgreSQL\n:5432" {
   style.stroke: "#f59e0b"
 }
 
-user -> nginx: HTTPS
-nginx -> backend: "/api/*"
-nginx -> frontend: "/*"
-backend -> redis: cache/queue
-backend -> postgres: query
+user -> nginx: HTTPS { style.stroke: "#71717a"; style.font-size: 24 }
+nginx -> backend: "/api/*" { style.stroke: "#22c55e"; style.font-size: 24 }
+nginx -> frontend: "/*" { style.stroke: "#22c55e"; style.font-size: 24 }
+backend -> redis: cache/queue { style.stroke: "#3490ff"; style.font-size: 24 }
+backend -> postgres: query { style.stroke: "#3490ff"; style.font-size: 24 }

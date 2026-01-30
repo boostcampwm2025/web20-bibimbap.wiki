@@ -41,4 +41,8 @@ done: "✓ 배포 완료" {
   style.stroke: "#22c55e"
 }
 
-start -> files -> env -> script -> health -> done
+start -> files { style.stroke: "#71717a" }
+files -> env { style.stroke: "#3490ff" }
+env -> script { style.stroke: "#3490ff" }
+script -> health { style.stroke: "#22c55e" }
+health -> done { style.stroke: "#22c55e" }

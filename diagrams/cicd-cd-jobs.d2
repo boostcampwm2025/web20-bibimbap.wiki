@@ -40,5 +40,8 @@ done: "✓ 완료" {
   style.stroke: "#22c55e"
 }
 
-push -> build -> deploy -> mon -> done
-deploy -> rollback: 실패 시 { style.stroke-dash: 3; style.stroke: "#ef4444" }
+push -> build { style.stroke: "#71717a" }
+build -> deploy { style.stroke: "#3490ff" }
+deploy -> mon { style.stroke: "#22c55e" }
+mon -> done { style.stroke: "#ec4899" }
+deploy -> rollback: 실패 시 { style.stroke-dash: 3; style.stroke: "#ef4444"; style.font-size: 24 }

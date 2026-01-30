@@ -34,4 +34,7 @@ done: "✓" {
   style.stroke: "#22c55e"
 }
 
-step1 -> step2 -> step3 -> step4 -> done
+step1 -> step2 { style.stroke: "#ef4444" }
+step2 -> step3 { style.stroke: "#3490ff" }
+step3 -> step4 { style.stroke: "#3490ff" }
+step4 -> done { style.stroke: "#22c55e" }
