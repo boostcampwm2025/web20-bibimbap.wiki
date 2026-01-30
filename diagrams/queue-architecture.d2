@@ -1,0 +1,155 @@
+direction: right
+
+*.style.font-size: 28
+*.width: 120
+*.style.bold: true
+
+vars: {
+  blue: "#3490ff"
+  green: "#22c55e"
+  red: "#ef4444"
+  orange: "#f59e0b"
+}
+
+# ════════════════════════════════════════════════════════════════
+# Frontend (파랑)
+# ════════════════════════════════════════════════════════════════
+page: "EventDetail\nPage" {
+  icon: https://icon.icepanel.io/Technology/svg/React.svg
+  style.fill: "#dbeafe"
+  style.stroke: ${blue}
+}
+
+hook: "useQueue\nHook" {
+  style.fill: "#bfdbfe"
+  style.stroke: ${blue}
+}
+
+btn: "Reservation\nButton" {
+  style.fill: "#bfdbfe"
+  style.stroke: ${blue}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Backend (초록)
+# ════════════════════════════════════════════════════════════════
+qc: "Queue\nController" {
+  icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
+  style.fill: "#dcfce7"
+  style.stroke: ${green}
+}
+
+qs: "Queue\nService" {
+  style.fill: "#bbf7d0"
+  style.stroke: ${green}
+}
+
+rc: "Reservations\nController" {
+  icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
+  style.fill: "#dcfce7"
+  style.stroke: ${green}
+}
+
+guard: "QueueToken\nGuard" {
+  shape: hexagon
+  style.fill: "#fef3c7"
+  style.stroke: ${orange}
+}
+
+rs: "Reservations\nService" {
+  style.fill: "#bbf7d0"
+  style.stroke: ${green}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Redis (빨강)
+# ════════════════════════════════════════════════════════════════
+queue: "Queue\n(ZSET)" {
+  icon: https://icon.icepanel.io/Technology/svg/Redis.svg
+  shape: cylinder
+  style.fill: "#fee2e2"
+  style.stroke: ${red}
+}
+
+heartbeat: "Heartbeat\n(ZSET)" {
+  shape: cylinder
+  style.fill: "#fecaca"
+  style.stroke: ${red}
+}
+
+token: "Token\n(String)" {
+  icon: https://icon.icepanel.io/Technology/svg/Redis.svg
+  shape: cylinder
+  style.fill: "#fee2e2"
+  style.stroke: ${red}
+}
+
+# ════════════════════════════════════════════════════════════════
+# 흐름 (모든 화살표에 번호)
+# ════════════════════════════════════════════════════════════════
+
+page -> hook: "1. Hook 호출" {
+  style.stroke: ${blue}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+page -> btn: "6. 버튼 렌더" {
+  style.stroke: ${blue}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+hook -> qc: "2. 3초 폴링" {
+  style.stroke: ${blue}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+qc -> qs: "3. 상태 조회" {
+  style.stroke: ${green}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+qs -> queue: "4. 순번 확인" {
+  style.stroke: ${green}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+qs -> heartbeat: "4. 하트비트" {
+  style.stroke: ${green}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+qs -> token: "5. 토큰 발급" {
+  style.stroke: ${green}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+btn -> rc: "7. POST 예약" {
+  style.stroke: ${blue}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+rc -> guard: "8. Guard 호출" {
+  style.stroke: ${green}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+guard -> token: "9. 토큰 검증" {
+  style.stroke: ${orange}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+guard -> rs: "10. 예약 처리" {
+  style.stroke: ${orange}
+  style.stroke-width: 3
+  style.font-size: 22
+}

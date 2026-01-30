@@ -1,0 +1,77 @@
+direction: right
+
+*.style.font-size: 28
+*.width: 120
+*.style.bold: true
+
+vars: {
+  blue: "#3490ff"
+  green: "#22c55e"
+  orange: "#f59e0b"
+  purple: "#6366f1"
+}
+
+# ════════════════════════════════════════════════════════════════
+# 5.2 UX 상태 흐름
+# ════════════════════════════════════════════════════════════════
+
+enter: "대기열\n진입" {
+  style.fill: "#dbeafe"
+  style.stroke: ${blue}
+}
+
+waiting: "순번\n대기" {
+  style.fill: "#fef3c7"
+  style.stroke: ${orange}
+}
+
+token: "토큰\n발급" {
+  style.fill: "#dcfce7"
+  style.stroke: ${green}
+}
+
+ready: "예약\n가능" {
+  style.fill: "#e0e7ff"
+  style.stroke: ${purple}
+}
+
+done: "예약\n완료" {
+  style.fill: "#dcfce7"
+  style.stroke: ${green}
+}
+
+
+# ════════════════════════════════════════════════════════════════
+# 상태 전이 (모든 화살표에 번호)
+# ════════════════════════════════════════════════════════════════
+
+enter -> waiting: "1. 진입 완료" {
+  style.stroke: ${blue}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+waiting -> waiting: "2. 3초 폴링" {
+  style.stroke: ${orange}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+waiting -> token: "3. 순번 도달\n(< 100)" {
+  style.stroke: ${orange}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+token -> ready: "4. 토큰 획득" {
+  style.stroke: ${green}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+ready -> done: "5. 예약 성공" {
+  style.stroke: ${purple}
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
