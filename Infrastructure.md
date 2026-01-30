@@ -21,11 +21,11 @@
 ## Deployment Flow
 
 <p align="center">
-  <img src="./diagrams/deploy-script-flow.svg" width="435" height="600">
+  <img src="./diagrams/deploy-script-flow.svg" height="600">
 </p>
 
 ## Rollback Flow
 
 <p align="center">
-  <img src="./diagrams/rollback-overview.svg" width="435" height="600">
+  <img src="./diagrams/rollback-overview.svg" height="600">
 </p>
