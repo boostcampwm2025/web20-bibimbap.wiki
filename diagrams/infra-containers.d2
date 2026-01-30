@@ -4,13 +4,13 @@ vars: {
   }
 }
 
-direction: down
+grid-rows: 2
+grid-columns: 2
 
-Docker: Docker Network\nbookstcamp-production-network {
-  style.fill: "#f0f4fa"
-  style.stroke: "#3490ff"
-  style.stroke-width: 2
-  style.border-radius: 16
+Web: 웹 서비스 {
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+  style.border-radius: 12
   style.shadow: true
 
   nginx: nginx\n:80, :443 {
@@ -19,14 +19,12 @@ Docker: Docker Network\nbookstcamp-production-network {
     style.stroke: "#22c55e"
     style.border-radius: 8
   }
-
   backend: backend\n:3001 {
     icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
     style.fill: "#dcfce7"
     style.stroke: "#22c55e"
     style.border-radius: 8
   }
-
   frontend: frontend\n:8080 {
     icon: https://icon.icepanel.io/Technology/svg/React.svg
     style.fill: "#e0e7ff"
@@ -34,19 +32,35 @@ Docker: Docker Network\nbookstcamp-production-network {
     style.border-radius: 8
   }
 
+  nginx -> backend: /api/*
+  nginx -> frontend: /*
+}
+
+Data: 데이터 서비스 {
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+  style.border-radius: 12
+  style.shadow: true
+
   redis: redis\n:6379 {
     icon: https://icon.icepanel.io/Technology/svg/Redis.svg
     shape: cylinder
     style.fill: "#fee2e2"
     style.stroke: "#ef4444"
   }
+}
+
+Exporter: Exporters {
+  style.fill: "#f5f5f5"
+  style.stroke: "#71717a"
+  style.border-radius: 12
+  style.shadow: true
 
   node_exp: node-exporter\n:9100 {
     style.fill: "#f5f5f5"
     style.stroke: "#71717a"
     style.border-radius: 8
   }
-
   redis_exp: redis-exporter\n:9121 {
     style.fill: "#f5f5f5"
     style.stroke: "#71717a"
@@ -54,22 +68,24 @@ Docker: Docker Network\nbookstcamp-production-network {
   }
 }
 
-Docker.nginx -> Docker.backend: /api/* {
+Network: Docker Network {
+  style.fill: "#f0f4fa"
+  style.stroke: "#3490ff"
+  style.border-radius: 12
+  style.shadow: true
+
+  net: bookstcamp-production-network {
+    style.fill: "#dbeafe"
+    style.stroke: "#3490ff"
+    style.border-radius: 8
+  }
+}
+
+Web -> Data {
   style.stroke: "#22c55e"
-  style.stroke-width: 2
   style.animated: true
 }
-Docker.nginx -> Docker.frontend: /* {
-  style.stroke: "#22c55e"
-  style.stroke-width: 2
-  style.animated: true
-}
-Docker.backend -> Docker.redis {
-  style.stroke: "#22c55e"
-  style.stroke-width: 2
-  style.animated: true
-}
-Docker.redis_exp -> Docker.redis: 메트릭 {
+Exporter -> Data: 메트릭 {
   style.stroke: "#71717a"
   style.stroke-dash: 5
 }

@@ -5,7 +5,7 @@ vars: {
 }
 
 grid-rows: 1
-grid-columns: 2
+grid-columns: 4
 
 CI: CI (PR → develop) {
   style.fill: "#e4effe"
@@ -30,13 +30,8 @@ CI: CI (PR → develop) {
     style.stroke: "#3490ff"
     style.border-radius: 8
   }
-  check: CI 성공? {
-    shape: diamond
-    style.fill: "#fef3c7"
-    style.stroke: "#f59e0b"
-  }
 
-  pr -> lint -> build -> check
+  pr -> lint -> build
 }
 
 CD: CD (push → main) {
@@ -62,33 +57,61 @@ CD: CD (push → main) {
     style.stroke: "#22c55e"
     style.border-radius: 8
   }
-  mon: Monitoring {
+
+  merge -> push -> deploy
+}
+
+Mon: 모니터링 {
+  style.fill: "#fce7f3"
+  style.stroke: "#ec4899"
+  style.border-radius: 12
+  style.shadow: true
+
+  grafana: Grafana {
     icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
     style.fill: "#fce7f3"
     style.stroke: "#ec4899"
     style.border-radius: 8
   }
-  success: 성공? {
+  check: 상태 확인 {
     shape: diamond
     style.fill: "#fef3c7"
     style.stroke: "#f59e0b"
   }
-  rollback: 롤백 {
+
+  grafana -> check
+}
+
+Rollback: 롤백 {
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+  style.border-radius: 12
+  style.shadow: true
+
+  rollback: 자동 롤백 {
     style.fill: "#fee2e2"
     style.stroke: "#ef4444"
     style.border-radius: 8
   }
-
-  merge -> push -> deploy -> mon
-  deploy -> success
-  success -> rollback: 실패 {
-    style.stroke: "#ef4444"
-    style.stroke-dash: 3
+  fix: 수정 후 재배포 {
+    style.fill: "#dbeafe"
+    style.stroke: "#3490ff"
+    style.border-radius: 8
   }
+
+  rollback -> fix
 }
 
 CI -> CD: main 머지 {
   style.stroke: "#f59e0b"
   style.stroke-width: 2
   style.animated: true
+}
+CD -> Mon {
+  style.stroke: "#22c55e"
+  style.animated: true
+}
+Mon -> Rollback: 실패 시 {
+  style.stroke: "#ef4444"
+  style.stroke-dash: 3
 }

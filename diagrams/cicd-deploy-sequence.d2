@@ -1,38 +1,89 @@
-shape: sequence_diagram
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
 
-GA: GitHub Actions {
-  icon: https://icon.icepanel.io/Technology/svg/GitHub-Actions.svg
+grid-rows: 1
+grid-columns: 3
+
+준비: 1. 준비 {
   style.fill: "#f5f5f5"
-}
-Server: Production Server {
-  icon: https://icon.icepanel.io/Technology/svg/Docker.svg
-  style.fill: "#dbeafe"
+  style.stroke: "#71717a"
+  style.border-radius: 12
+  style.shadow: true
+
+  decrypt: dotenvx 복호화 {
+    style.fill: "#f5f5f5"
+    style.stroke: "#71717a"
+    style.border-radius: 8
+  }
+  env: deploy.env 생성 {
+    style.fill: "#f5f5f5"
+    style.stroke: "#71717a"
+    style.border-radius: 8
+  }
+
+  decrypt -> env
 }
 
-GA -> GA: dotenvx로 DATABASE_URL 복호화 {
-  style.stroke: "#71717a"
-}
-GA -> GA: deploy.env 생성 {
-  style.stroke: "#71717a"
-}
-GA -> Server: SCP 파일 전송 {
-  style.stroke: "#71717a"
-  style.stroke-width: 2
-}
-GA -> Server: SSH 접속 {
-  style.stroke: "#71717a"
-}
-Server -> Server: deploy.sh 실행 {
+전송: 2. 서버 전송 {
+  style.fill: "#dbeafe"
   style.stroke: "#3490ff"
-  style.stroke-width: 2
+  style.border-radius: 12
+  style.shadow: true
+
+  scp: SCP 파일 전송 {
+    icon: https://icon.icepanel.io/Technology/svg/GitHub-Actions.svg
+    style.fill: "#dbeafe"
+    style.stroke: "#3490ff"
+    style.border-radius: 8
+  }
+  ssh: SSH 접속 {
+    style.fill: "#dbeafe"
+    style.stroke: "#3490ff"
+    style.border-radius: 8
+  }
+  deploy: deploy.sh 실행 {
+    icon: https://icon.icepanel.io/Technology/svg/Docker.svg
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
+  }
+
+  scp -> ssh -> deploy
 }
-GA <- Server: 배포 결과 {
+
+확인: 3. 확인 {
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+  style.border-radius: 12
+  style.shadow: true
+
+  result: 배포 결과 {
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
+  }
+  container: 컨테이너 상태 {
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
+  }
+  resource: 리소스 확인 {
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
+  }
+
+  result -> container -> resource
+}
+
+준비 -> 전송 {
+  style.stroke: "#71717a"
+  style.animated: true
+}
+전송 -> 확인 {
   style.stroke: "#3490ff"
-  style.stroke-dash: 3
-}
-GA -> Server: 컨테이너 상태 확인 {
-  style.stroke: "#71717a"
-}
-GA -> Server: 리소스 사용량 확인 {
-  style.stroke: "#71717a"
+  style.animated: true
 }

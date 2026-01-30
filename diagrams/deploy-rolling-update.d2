@@ -1,55 +1,101 @@
-shape: sequence_diagram
-
-Deploy: deploy.sh {
-  style.fill: "#dbeafe"
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
 }
-Redis: Redis {
-  icon: https://icon.icepanel.io/Technology/svg/Redis.svg
+
+grid-rows: 1
+grid-columns: 4
+
+Redis: 1. Redis {
   style.fill: "#fee2e2"
-}
-Backend: Backend {
-  icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
-  style.fill: "#dcfce7"
-}
-Frontend: Frontend {
-  icon: https://icon.icepanel.io/Technology/svg/React.svg
-  style.fill: "#e0e7ff"
-}
-Nginx: Nginx {
-  icon: https://icon.icepanel.io/Technology/svg/NGINX.svg
-  style.fill: "#dcfce7"
+  style.stroke: "#ef4444"
+  style.border-radius: 12
+  style.shadow: true
+
+  update: Redis 업데이트 {
+    icon: https://icon.icepanel.io/Technology/svg/Redis.svg
+    style.fill: "#fee2e2"
+    style.stroke: "#ef4444"
+    style.border-radius: 8
+  }
 }
 
-Deploy -> Redis: 1. Redis 업데이트 {
-  style.stroke: "#3490ff"
-}
-Deploy -> Backend: 2. Backend 롤링 업데이트 {
-  style.stroke: "#3490ff"
-  style.stroke-width: 2
-}
-Backend -> Backend: 새 컨테이너 시작 {
+Backend: 2. Backend {
+  style.fill: "#dcfce7"
   style.stroke: "#22c55e"
+  style.border-radius: 12
+  style.shadow: true
+
+  start: 새 컨테이너 시작 {
+    icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
+  }
+  health: 헬스체크 {
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
+  }
+  stop: 이전 컨테이너 종료 {
+    style.fill: "#f5f5f5"
+    style.stroke: "#71717a"
+    style.border-radius: 8
+  }
+
+  start -> health -> stop
 }
-Backend -> Backend: 헬스체크 {
+
+Frontend: 3. Frontend {
+  style.fill: "#e0e7ff"
+  style.stroke: "#6366f1"
+  style.border-radius: 12
+  style.shadow: true
+
+  start: 새 컨테이너 시작 {
+    icon: https://icon.icepanel.io/Technology/svg/React.svg
+    style.fill: "#e0e7ff"
+    style.stroke: "#6366f1"
+    style.border-radius: 8
+  }
+  health: 헬스체크 {
+    style.fill: "#e0e7ff"
+    style.stroke: "#6366f1"
+    style.border-radius: 8
+  }
+  stop: 이전 컨테이너 종료 {
+    style.fill: "#f5f5f5"
+    style.stroke: "#71717a"
+    style.border-radius: 8
+  }
+
+  start -> health -> stop
+}
+
+Nginx: 4. Nginx {
+  style.fill: "#dcfce7"
   style.stroke: "#22c55e"
+  style.border-radius: 12
+  style.shadow: true
+
+  reload: Nginx 리로드 {
+    icon: https://icon.icepanel.io/Technology/svg/NGINX.svg
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
+  }
 }
-Backend -> Backend: 이전 컨테이너 종료 {
+
+Redis -> Backend {
+  style.stroke: "#ef4444"
+  style.animated: true
+}
+Backend -> Frontend {
   style.stroke: "#22c55e"
+  style.animated: true
 }
-Deploy -> Frontend: 3. Frontend 롤링 업데이트 {
-  style.stroke: "#3490ff"
-  style.stroke-width: 2
-}
-Frontend -> Frontend: 새 컨테이너 시작 {
+Frontend -> Nginx {
   style.stroke: "#6366f1"
-}
-Frontend -> Frontend: 헬스체크 {
-  style.stroke: "#6366f1"
-}
-Frontend -> Frontend: 이전 컨테이너 종료 {
-  style.stroke: "#6366f1"
-}
-Deploy -> Nginx: 4. Nginx 리로드 {
-  style.stroke: "#3490ff"
-  style.stroke-width: 2
+  style.animated: true
 }

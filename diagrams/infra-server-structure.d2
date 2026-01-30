@@ -4,15 +4,8 @@ vars: {
   }
 }
 
-grid-rows: 2
-grid-columns: 2
-
-Internet: Internet {
-  icon: https://icons.terrastruct.com/essentials%2F140-internet.svg
-  shape: image
-  width: 80
-  height: 80
-}
+grid-rows: 1
+grid-columns: 3
 
 APP: App Server {
   style.fill: "#e4effe"
@@ -64,7 +57,7 @@ DB: DB Server {
   }
 }
 
-MON: Monitoring Server {
+MON: Monitoring {
   style.fill: "#fce7f3"
   style.stroke: "#ec4899"
   style.border-radius: 12
@@ -86,16 +79,11 @@ MON: Monitoring Server {
   prometheus -> grafana
 }
 
-Internet -> APP.nginx: HTTPS {
-  style.stroke: "#71717a"
-  style.stroke-width: 2
-  style.animated: true
-}
-APP.backend -> DB.postgres: TCP 5432 {
+APP -> DB: TCP 5432 {
   style.stroke: "#22c55e"
   style.animated: true
 }
-MON.prometheus -> APP: 메트릭 수집 {
+MON -> APP: 메트릭 수집 {
   style.stroke: "#f97316"
   style.stroke-dash: 5
 }
