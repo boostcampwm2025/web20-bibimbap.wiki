@@ -1,0 +1,104 @@
+direction: right
+
+*.style.font-size: 14
+*.style.bold: true
+
+vars: {
+  green: "#22c55e"
+  blue: "#3490ff"
+  red: "#ef4444"
+  orange: "#f59e0b"
+  gray: "#71717a"
+}
+
+# ════════════════════════════════════════════════════════════════
+# 클라이언트
+# ════════════════════════════════════════════════════════════════
+
+user: "User" {
+  shape: person
+  style.fill: "#f5f5f5"
+  style.stroke: ${gray}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Nginx (라우팅)
+# ════════════════════════════════════════════════════════════════
+
+nginx: "Nginx\n:443" {
+  icon: https://icon.icepanel.io/Technology/svg/NGINX.svg
+  style.fill: "#dcfce7"
+  style.stroke: ${green}
+  style.3d: true
+}
+
+# ════════════════════════════════════════════════════════════════
+# 서비스
+# ════════════════════════════════════════════════════════════════
+
+backend: "Backend\n:3001" {
+  icon: https://icon.icepanel.io/Technology/svg/Nest.js.svg
+  style.fill: "#fee2e2"
+  style.stroke: ${red}
+  style.3d: true
+}
+
+frontend: "Frontend\n:8080" {
+  icon: https://icon.icepanel.io/Technology/svg/React.svg
+  style.fill: "#dbeafe"
+  style.stroke: "#61dafb"
+  style.3d: true
+}
+
+health: "200 OK" {
+  icon: https://icon.icepanel.io/Technology/svg/NGINX.svg
+  style.fill: "#dcfce7"
+  style.stroke: ${green}
+  style.3d: true
+}
+
+# ════════════════════════════════════════════════════════════════
+# 데이터 저장소
+# ════════════════════════════════════════════════════════════════
+
+redis: "Redis\n:6379" {
+  icon: https://icon.icepanel.io/Technology/svg/Redis.svg
+  style.fill: "#fee2e2"
+  style.stroke: ${red}
+  style.3d: true
+}
+
+postgres: "PostgreSQL\n:5432" {
+  icon: https://icon.icepanel.io/Technology/svg/PostgresSQL.svg
+  style.fill: "#dbeafe"
+  style.stroke: "#336791"
+  style.3d: true
+}
+
+# ════════════════════════════════════════════════════════════════
+# 연결
+# ════════════════════════════════════════════════════════════════
+
+user -> nginx: "HTTPS" {
+  style.stroke: ${gray}
+}
+
+nginx -> backend: "/api/*" {
+  style.stroke: ${green}
+}
+
+nginx -> frontend: "/*" {
+  style.stroke: ${green}
+}
+
+nginx -> health: "/health" {
+  style.stroke: ${green}
+}
+
+backend -> redis: "cache/queue" {
+  style.stroke: ${blue}
+}
+
+backend -> postgres: "query" {
+  style.stroke: ${blue}
+}
