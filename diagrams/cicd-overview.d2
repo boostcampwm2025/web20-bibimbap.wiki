@@ -4,7 +4,8 @@ vars: {
   }
 }
 
-direction: down
+grid-rows: 1
+grid-columns: 2
 
 CI: CI (PR → develop) {
   style.fill: "#e4effe"
@@ -35,9 +36,7 @@ CI: CI (PR → develop) {
     style.stroke: "#f59e0b"
   }
 
-  pr -> lint
-  lint -> build
-  build -> check
+  pr -> lint -> build -> check
 }
 
 CD: CD (push → main) {
@@ -58,31 +57,29 @@ CD: CD (push → main) {
     style.stroke: "#22c55e"
     style.border-radius: 8
   }
-  deploy: Deploy to Server {
+  deploy: Deploy {
     style.fill: "#dcfce7"
     style.stroke: "#22c55e"
     style.border-radius: 8
   }
-  mon: Deploy Monitoring {
+  mon: Monitoring {
     icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
     style.fill: "#fce7f3"
     style.stroke: "#ec4899"
     style.border-radius: 8
   }
-  success: 배포 성공? {
+  success: 성공? {
     shape: diamond
     style.fill: "#fef3c7"
     style.stroke: "#f59e0b"
   }
-  rollback: 자동 롤백 {
+  rollback: 롤백 {
     style.fill: "#fee2e2"
     style.stroke: "#ef4444"
     style.border-radius: 8
   }
 
-  merge -> push
-  push -> deploy
-  deploy -> mon
+  merge -> push -> deploy -> mon
   deploy -> success
   success -> rollback: 실패 {
     style.stroke: "#ef4444"
@@ -90,7 +87,7 @@ CD: CD (push → main) {
   }
 }
 
-CI.check -> CD.merge: 성공 {
+CI -> CD: main 머지 {
   style.stroke: "#f59e0b"
   style.stroke-width: 2
   style.animated: true

@@ -4,130 +4,115 @@ vars: {
   }
 }
 
-direction: down
+grid-rows: 2
+grid-columns: 2
 
-실행: rollback.sh 실행 {
-  shape: oval
-  style.fill: "#dbeafe"
+검색: 1. 백업 검색 {
+  style.fill: "#e4effe"
   style.stroke: "#3490ff"
+  style.border-radius: 12
+
+  실행: rollback.sh 실행 {
+    shape: oval
+    style.fill: "#dbeafe"
+    style.stroke: "#3490ff"
+  }
+  백업확인: 백업 확인 {
+    style.fill: "#f5f5f5"
+    style.stroke: "#71717a"
+    style.border-radius: 8
+  }
+  타임스탬프: 지정됨? {
+    shape: diamond
+    style.fill: "#fef3c7"
+    style.stroke: "#f59e0b"
+  }
+  최신: 최신 백업 {
+    style.fill: "#dbeafe"
+    style.stroke: "#3490ff"
+    style.border-radius: 8
+  }
+
+  실행 -> 백업확인 -> 타임스탬프
+  타임스탬프 -> 최신
 }
 
-백업확인: 백업 디렉토리 확인 {
-  style.fill: "#f5f5f5"
-  style.stroke: "#71717a"
-  style.border-radius: 8
-}
-
-타임스탬프: 타임스탬프 지정? {
-  shape: diamond
-  style.fill: "#fef3c7"
-  style.stroke: "#f59e0b"
-}
-
-최신검색: 최신 백업 검색 {
-  style.fill: "#dbeafe"
-  style.stroke: "#3490ff"
-  style.border-radius: 8
-}
-지정사용: 지정된 백업 사용 {
-  style.fill: "#dbeafe"
-  style.stroke: "#3490ff"
-  style.border-radius: 8
-}
-
-존재확인: 백업 파일 존재 확인 {
-  style.fill: "#f5f5f5"
-  style.stroke: "#71717a"
-  style.border-radius: 8
-}
-
-인터랙티브: Interactive? {
-  shape: diamond
-  style.fill: "#fef3c7"
-  style.stroke: "#f59e0b"
-}
-
-사용자확인: 사용자 확인 {
+확인: 2. 확인 단계 {
   style.fill: "#e0e7ff"
   style.stroke: "#6366f1"
-  style.border-radius: 8
-}
-자동진행: 자동 진행 {
-  style.fill: "#dcfce7"
-  style.stroke: "#22c55e"
-  style.border-radius: 8
+  style.border-radius: 12
+
+  존재: 파일 존재 확인 {
+    style.fill: "#f5f5f5"
+    style.stroke: "#71717a"
+    style.border-radius: 8
+  }
+  interactive: Interactive? {
+    shape: diamond
+    style.fill: "#fef3c7"
+    style.stroke: "#f59e0b"
+  }
+  사용자: 사용자 확인 {
+    style.fill: "#e0e7ff"
+    style.stroke: "#6366f1"
+    style.border-radius: 8
+  }
+
+  존재 -> interactive -> 사용자
 }
 
-중지: 컨테이너 중지 {
+실행단계: 3. 롤백 실행 {
   style.fill: "#fee2e2"
   style.stroke: "#ef4444"
-  style.border-radius: 8
-}
-재시작: 이전 이미지로 재시작 {
-  style.fill: "#dcfce7"
-  style.stroke: "#22c55e"
-  style.border-radius: 8
-}
-대기: 10초 대기 {
-  style.fill: "#f5f5f5"
-  style.stroke: "#71717a"
-  style.border-radius: 8
-}
-상태확인: 상태 확인 {
-  style.fill: "#dbeafe"
-  style.stroke: "#3490ff"
-  style.border-radius: 8
-}
-완료: 완료 {
-  shape: oval
-  style.fill: "#dcfce7"
-  style.stroke: "#22c55e"
+  style.border-radius: 12
+
+  중지: 컨테이너 중지 {
+    style.fill: "#fee2e2"
+    style.stroke: "#ef4444"
+    style.border-radius: 8
+  }
+  재시작: 이전 이미지 재시작 {
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
+  }
+
+  중지 -> 재시작
 }
 
-실행 -> 백업확인 {
-  style.stroke: "#3490ff"
-}
-백업확인 -> 타임스탬프 {
-  style.stroke: "#71717a"
-}
-타임스탬프 -> 최신검색: 아니오 {
-  style.stroke: "#f59e0b"
-}
-타임스탬프 -> 지정사용: 예 {
-  style.stroke: "#f59e0b"
-}
-최신검색 -> 존재확인 {
-  style.stroke: "#3490ff"
-}
-지정사용 -> 존재확인 {
-  style.stroke: "#3490ff"
-}
-존재확인 -> 인터랙티브 {
-  style.stroke: "#71717a"
-}
-인터랙티브 -> 사용자확인: 예 {
-  style.stroke: "#f59e0b"
-}
-인터랙티브 -> 자동진행: 아니오 {
-  style.stroke: "#f59e0b"
-}
-사용자확인 -> 중지 {
-  style.stroke: "#6366f1"
-}
-자동진행 -> 중지 {
+완료단계: 4. 완료 {
+  style.fill: "#dcfce7"
   style.stroke: "#22c55e"
+  style.border-radius: 12
+
+  대기: 10초 대기 {
+    style.fill: "#f5f5f5"
+    style.stroke: "#71717a"
+    style.border-radius: 8
+  }
+  상태: 상태 확인 {
+    style.fill: "#dbeafe"
+    style.stroke: "#3490ff"
+    style.border-radius: 8
+  }
+  완료: 완료 {
+    shape: oval
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+  }
+
+  대기 -> 상태 -> 완료
 }
-중지 -> 재시작 {
-  style.stroke: "#ef4444"
+
+검색 -> 확인 {
+  style.stroke: "#3490ff"
   style.animated: true
 }
-재시작 -> 대기 {
+확인 -> 실행단계 {
+  style.stroke: "#6366f1"
+  style.animated: true
+}
+실행단계 -> 완료단계 {
   style.stroke: "#22c55e"
-}
-대기 -> 상태확인 {
-  style.stroke: "#71717a"
-}
-상태확인 -> 완료 {
-  style.stroke: "#3490ff"
-  style.stroke-width: 2
+  style.animated: true
 }

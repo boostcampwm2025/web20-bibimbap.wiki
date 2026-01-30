@@ -4,7 +4,15 @@ vars: {
   }
 }
 
-direction: down
+grid-rows: 1
+grid-columns: 3
+
+Internet: Internet {
+  icon: https://icons.terrastruct.com/essentials%2F140-internet.svg
+  shape: image
+  width: 80
+  height: 80
+}
 
 Public: Public Subnet {
   style.fill: "#e4effe"
@@ -18,7 +26,7 @@ Public: Public Subnet {
     style.stroke: "#3490ff"
     style.border-radius: 8
   }
-  MON: Monitoring Server {
+  MON: Monitoring {
     icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
     style.fill: "#fce7f3"
     style.stroke: "#ec4899"
@@ -40,13 +48,6 @@ Private: Private Subnet {
   }
 }
 
-Internet: Internet {
-  icon: https://icons.terrastruct.com/essentials%2F140-internet.svg
-  shape: image
-  width: 64
-  height: 64
-}
-
 Internet -> Public.APP: HTTPS {
   style.stroke: "#71717a"
   style.stroke-width: 2
@@ -61,7 +62,7 @@ Public.APP -> Private.DB: PostgreSQL {
   style.stroke-width: 2
   style.animated: true
 }
-Public.MON -> Public.APP: 메트릭 수집 {
+Public.MON -> Public.APP: 메트릭 {
   style.stroke: "#ec4899"
   style.stroke-dash: 5
 }

@@ -4,81 +4,92 @@ vars: {
   }
 }
 
-direction: down
+grid-rows: 2
+grid-columns: 2
 
-문제: 문제 발생 {
-  shape: oval
+진단: 1. 문제 진단 {
   style.fill: "#fee2e2"
   style.stroke: "#ef4444"
+  style.border-radius: 12
+
+  문제: 문제 발생 {
+    shape: oval
+    style.fill: "#fee2e2"
+    style.stroke: "#ef4444"
+  }
+  서비스중단: 서비스 중단? {
+    shape: diamond
+    style.fill: "#fef3c7"
+    style.stroke: "#f59e0b"
+  }
+
+  문제 -> 서비스중단
 }
 
-서비스중단: 서비스 중단? {
-  shape: diamond
-  style.fill: "#fef3c7"
-  style.stroke: "#f59e0b"
-}
-
-즉시롤백: 즉시 롤백 {
+긴급: 2. 긴급 대응 {
   style.fill: "#fee2e2"
   style.stroke: "#ef4444"
-  style.border-radius: 8
+  style.border-radius: 12
+
+  즉시롤백: 즉시 롤백 {
+    style.fill: "#fee2e2"
+    style.stroke: "#ef4444"
+    style.border-radius: 8
+  }
 }
 
-핵심기능: 핵심 기능 영향? {
-  shape: diamond
+분석: 3. 영향 분석 {
   style.fill: "#fef3c7"
   style.stroke: "#f59e0b"
+  style.border-radius: 12
+
+  핵심기능: 핵심 기능? {
+    shape: diamond
+    style.fill: "#fef3c7"
+    style.stroke: "#f59e0b"
+  }
+  빠른수정: 빠른 수정? {
+    shape: diamond
+    style.fill: "#fef3c7"
+    style.stroke: "#f59e0b"
+  }
+
+  핵심기능 -> 빠른수정
 }
 
-빠른수정: 빠른 수정 가능? {
-  shape: diamond
-  style.fill: "#fef3c7"
-  style.stroke: "#f59e0b"
-}
-
-핫픽스검토: 핫픽스 검토 {
-  style.fill: "#e0e7ff"
-  style.stroke: "#6366f1"
-  style.border-radius: 8
-}
-
-핫픽스배포: 핫픽스 배포 {
+대응: 4. 대응 방법 {
   style.fill: "#dcfce7"
   style.stroke: "#22c55e"
-  style.border-radius: 8
+  style.border-radius: 12
+
+  핫픽스: 핫픽스 배포 {
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
+  }
+  모니터링: 모니터링 {
+    icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
+    style.fill: "#dbeafe"
+    style.stroke: "#3490ff"
+    style.border-radius: 8
+  }
+
+  핫픽스 -> 모니터링
 }
 
-모니터링: 모니터링 후 결정 {
-  icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
-  style.fill: "#dbeafe"
-  style.stroke: "#3490ff"
-  style.border-radius: 8
-}
-
-문제 -> 서비스중단 {
+진단 -> 긴급: 예 - 서비스 중단 {
   style.stroke: "#ef4444"
-}
-서비스중단 -> 즉시롤백: 예 {
-  style.stroke: "#f59e0b"
   style.stroke-width: 2
   style.animated: true
 }
-서비스중단 -> 핵심기능: 아니오 {
+진단 -> 분석: 아니오 {
   style.stroke: "#f59e0b"
 }
-핵심기능 -> 빠른수정: 예 {
-  style.stroke: "#f59e0b"
+분석 -> 긴급: 롤백 필요 {
+  style.stroke: "#ef4444"
+  style.stroke-dash: 3
 }
-핵심기능 -> 핫픽스검토: 아니오 {
-  style.stroke: "#f59e0b"
-}
-빠른수정 -> 핫픽스배포: 예 {
-  style.stroke: "#f59e0b"
+분석 -> 대응: 핫픽스 {
+  style.stroke: "#22c55e"
   style.animated: true
-}
-빠른수정 -> 즉시롤백: 아니오 {
-  style.stroke: "#f59e0b"
-}
-핫픽스검토 -> 모니터링 {
-  style.stroke: "#6366f1"
 }

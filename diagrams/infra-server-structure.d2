@@ -4,112 +4,8 @@ vars: {
   }
 }
 
-classes: {
-  server: {
-    style.fill: "#e4effe"
-    style.stroke: "#3490ff"
-    style.border-radius: 12
-    style.shadow: true
-  }
-  app: {
-    style.fill: "#3490ff"
-    style.font-color: "#fff"
-    style.border-radius: 8
-  }
-  db: {
-    style.fill: "#f59e0b"
-    style.font-color: "#fff"
-  }
-  monitoring: {
-    style.fill: "#ec4899"
-    style.font-color: "#fff"
-    style.border-radius: 8
-  }
-  exporter: {
-    style.fill: "#71717a"
-    style.font-color: "#fff"
-    style.border-radius: 4
-    style.font-size: 13
-  }
-}
-
-direction: down
-
-VPC: NCP VPC (10.0.0.0/16) {
-  style.fill: "#f8fafc"
-  style.stroke: "#3490ff"
-  style.stroke-width: 2
-  style.border-radius: 16
-
-  APP: App Server\nbookstcamp-server {
-    class: server
-
-    nginx: Nginx {
-      icon: https://icon.icepanel.io/Technology/svg/NGINX.svg
-      style.fill: "#dcfce7"
-      style.stroke: "#22c55e"
-      style.border-radius: 8
-    }
-    backend: Backend {
-      icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
-      style.fill: "#dcfce7"
-      style.stroke: "#22c55e"
-      style.border-radius: 8
-    }
-    frontend: Frontend {
-      icon: https://icon.icepanel.io/Technology/svg/React.svg
-      style.fill: "#e0e7ff"
-      style.stroke: "#6366f1"
-      style.border-radius: 8
-    }
-    redis: Redis {
-      icon: https://icon.icepanel.io/Technology/svg/Redis.svg
-      shape: cylinder
-      style.fill: "#fee2e2"
-      style.stroke: "#ef4444"
-    }
-    node_exp: Node Exporter {
-      class: exporter
-    }
-    redis_exp: Redis Exporter {
-      class: exporter
-    }
-  }
-
-  DB: DB Server\nbookstcamp-db {
-    style.fill: "#fef3c7"
-    style.stroke: "#f59e0b"
-    style.border-radius: 12
-    style.shadow: true
-
-    postgres: PostgreSQL {
-      icon: https://icon.icepanel.io/Technology/svg/PostgresSQL.svg
-      shape: cylinder
-      style.fill: "#dbeafe"
-      style.stroke: "#3b82f6"
-    }
-  }
-
-  MON: Monitoring Server\nbookstcamp-monitoring {
-    style.fill: "#fce7f3"
-    style.stroke: "#ec4899"
-    style.border-radius: 12
-    style.shadow: true
-
-    prometheus: Prometheus {
-      icon: https://icon.icepanel.io/Technology/svg/Prometheus.svg
-      style.fill: "#ffedd5"
-      style.stroke: "#f97316"
-      style.border-radius: 8
-    }
-    grafana: Grafana {
-      icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
-      style.fill: "#ffedd5"
-      style.stroke: "#f97316"
-      style.border-radius: 8
-    }
-  }
-}
+grid-rows: 2
+grid-columns: 2
 
 Internet: Internet {
   icon: https://icons.terrastruct.com/essentials%2F140-internet.svg
@@ -118,36 +14,88 @@ Internet: Internet {
   height: 80
 }
 
-Internet -> VPC.APP.nginx: HTTPS 443 {
+APP: App Server {
+  style.fill: "#e4effe"
+  style.stroke: "#3490ff"
+  style.border-radius: 12
+  style.shadow: true
+
+  nginx: Nginx {
+    icon: https://icon.icepanel.io/Technology/svg/NGINX.svg
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
+  }
+  backend: Backend {
+    icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
+  }
+  frontend: Frontend {
+    icon: https://icon.icepanel.io/Technology/svg/React.svg
+    style.fill: "#e0e7ff"
+    style.stroke: "#6366f1"
+    style.border-radius: 8
+  }
+  redis: Redis {
+    icon: https://icon.icepanel.io/Technology/svg/Redis.svg
+    style.fill: "#fee2e2"
+    style.stroke: "#ef4444"
+    style.border-radius: 8
+  }
+
+  nginx -> backend
+  nginx -> frontend
+  backend -> redis
+}
+
+DB: DB Server {
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
+  style.border-radius: 12
+  style.shadow: true
+
+  postgres: PostgreSQL {
+    icon: https://icon.icepanel.io/Technology/svg/PostgresSQL.svg
+    shape: cylinder
+    style.fill: "#dbeafe"
+    style.stroke: "#3b82f6"
+  }
+}
+
+MON: Monitoring Server {
+  style.fill: "#fce7f3"
+  style.stroke: "#ec4899"
+  style.border-radius: 12
+  style.shadow: true
+
+  prometheus: Prometheus {
+    icon: https://icon.icepanel.io/Technology/svg/Prometheus.svg
+    style.fill: "#ffedd5"
+    style.stroke: "#f97316"
+    style.border-radius: 8
+  }
+  grafana: Grafana {
+    icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
+    style.fill: "#ffedd5"
+    style.stroke: "#f97316"
+    style.border-radius: 8
+  }
+
+  prometheus -> grafana
+}
+
+Internet -> APP.nginx: HTTPS {
   style.stroke: "#71717a"
-  style.stroke-width: 3
-  style.animated: true
-}
-VPC.APP.nginx -> VPC.APP.backend: /api/* {
-  style.stroke: "#22c55e"
   style.stroke-width: 2
   style.animated: true
 }
-VPC.APP.nginx -> VPC.APP.frontend: /* {
+APP.backend -> DB.postgres: TCP 5432 {
   style.stroke: "#22c55e"
-  style.stroke-width: 2
   style.animated: true
 }
-VPC.APP.backend -> VPC.APP.redis {
-  style.stroke: "#22c55e"
-  style.stroke-width: 2
-  style.animated: true
-}
-VPC.APP.backend -> VPC.DB.postgres: TCP 5432 {
-  style.stroke: "#22c55e"
-  style.stroke-width: 2
-  style.animated: true
-}
-VPC.MON.prometheus -> VPC.APP: 메트릭 수집 {
-  style.stroke: "#f97316"
-  style.stroke-dash: 5
-}
-VPC.MON.prometheus -> VPC.DB: 메트릭 수집 {
+MON.prometheus -> APP: 메트릭 수집 {
   style.stroke: "#f97316"
   style.stroke-dash: 5
 }
