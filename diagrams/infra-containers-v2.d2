@@ -1,0 +1,139 @@
+direction: right
+
+*.style.font-size: 14
+*.style.bold: true
+
+vars: {
+  docker-blue: "#2496ed"
+  green: "#22c55e"
+  red: "#dc382d"
+  orange: "#f59e0b"
+}
+
+# ════════════════════════════════════════════════════════════════
+# App Server
+# ════════════════════════════════════════════════════════════════
+
+app: "App Server (bookstcamp-server)" {
+  icon: https://icon.icepanel.io/Technology/svg/Docker.svg
+  style.fill: "#eff6ff"
+  style.stroke: ${docker-blue}
+  style.stroke-width: 2
+  style.font-size: 16
+  style.3d: true
+
+  nginx: "nginx" {
+    icon: https://icon.icepanel.io/Technology/svg/NGINX.svg
+    style.fill: "#dcfce7"
+    style.stroke: ${green}
+    style.3d: true
+  }
+
+  backend: "backend" {
+    icon: https://icon.icepanel.io/Technology/svg/Nest.js.svg
+    style.fill: "#dcfce7"
+    style.stroke: ${green}
+    style.3d: true
+  }
+
+  frontend: "frontend" {
+    icon: https://icon.icepanel.io/Technology/svg/React.svg
+    style.fill: "#dbeafe"
+    style.stroke: ${docker-blue}
+    style.3d: true
+  }
+
+  redis: "redis" {
+    icon: https://icon.icepanel.io/Technology/svg/Redis.svg
+    style.fill: "#fee2e2"
+    style.stroke: ${red}
+    style.3d: true
+  }
+
+  node-exp: "node-exporter" {
+    style.fill: "#ffedd5"
+    style.stroke: ${orange}
+    style.3d: true
+  }
+
+  host: "Host OS" {
+    shape: cloud
+    style.fill: "#f3f4f6"
+    style.stroke: "#9ca3af"
+  }
+
+  redis-exp: "redis-exporter" {
+    style.fill: "#ffedd5"
+    style.stroke: ${orange}
+    style.3d: true
+  }
+}
+
+# ════════════════════════════════════════════════════════════════
+# Monitoring Server
+# ════════════════════════════════════════════════════════════════
+
+mon: "Monitoring Server (bookstcamp-monitoring)" {
+  icon: https://icon.icepanel.io/Technology/svg/Docker.svg
+  style.fill: "#fff7ed"
+  style.stroke: ${orange}
+  style.stroke-width: 2
+  style.font-size: 16
+  style.3d: true
+
+  prometheus: "prometheus" {
+    icon: https://icon.icepanel.io/Technology/svg/Prometheus.svg
+    style.fill: "#ffedd5"
+    style.stroke: ${orange}
+    style.3d: true
+  }
+
+  grafana: "grafana" {
+    icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
+    style.fill: "#ffedd5"
+    style.stroke: ${orange}
+    style.3d: true
+  }
+}
+
+# ════════════════════════════════════════════════════════════════
+# 연결
+# ════════════════════════════════════════════════════════════════
+
+app.nginx -> app.backend: "/api" {
+  style.stroke: ${green}
+}
+
+app.nginx -> app.frontend: "/*" {
+  style.stroke: ${docker-blue}
+}
+
+app.backend -> app.redis: "cache" {
+  style.stroke: ${red}
+}
+
+app.redis-exp -> app.redis: "metrics" {
+  style.stroke: ${orange}
+  style.stroke-dash: 3
+}
+
+app.node-exp -> app.host: "metrics" {
+  style.stroke: ${orange}
+  style.stroke-dash: 3
+}
+
+mon.prometheus -> app.node-exp: "scrape" {
+  style.stroke: ${orange}
+  style.stroke-dash: 3
+}
+
+mon.prometheus -> app.backend: "scrape" {
+  style.stroke: ${orange}
+  style.stroke-dash: 3
+}
+
+mon.prometheus -> app.redis-exp: "scrape" {
+  style.stroke: ${orange}
+  style.stroke-dash: 3
+}
+
