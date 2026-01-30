@@ -15,6 +15,11 @@ vars: {
 # 5.2 UX 상태 흐름
 # ════════════════════════════════════════════════════════════════
 
+access: "페이지\n접속" {
+  style.fill: "#f3f4f6"
+  style.stroke: "#6b7280"
+}
+
 enter: "대기열\n진입" {
   style.fill: "#dbeafe"
   style.stroke: ${blue}
@@ -45,31 +50,37 @@ done: "예약\n완료" {
 # 상태 전이 (모든 화살표에 번호)
 # ════════════════════════════════════════════════════════════════
 
-enter -> waiting: "1. 진입 완료" {
+access -> enter: "1. 대기열 진입" {
+  style.stroke: "#6b7280"
+  style.stroke-width: 3
+  style.font-size: 22
+}
+
+enter -> waiting: "2. 진입 완료" {
   style.stroke: ${blue}
   style.stroke-width: 3
   style.font-size: 22
 }
 
-waiting -> waiting: "2. 3초 폴링" {
+waiting -> waiting: "3. 3초 폴링" {
   style.stroke: ${orange}
   style.stroke-width: 3
   style.font-size: 22
 }
 
-waiting -> token: "3. 순번 도달\n(< 100)" {
+waiting -> token: "4. 순번 도달\n(< 100)" {
   style.stroke: ${orange}
   style.stroke-width: 3
   style.font-size: 22
 }
 
-token -> ready: "4. 토큰 획득" {
+token -> ready: "5. 토큰 획득" {
   style.stroke: ${green}
   style.stroke-width: 3
   style.font-size: 22
 }
 
-ready -> done: "5. 예약 성공" {
+ready -> done: "6. 예약 성공" {
   style.stroke: ${purple}
   style.stroke-width: 3
   style.font-size: 22
