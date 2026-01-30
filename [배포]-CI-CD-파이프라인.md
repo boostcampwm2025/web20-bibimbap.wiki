@@ -113,7 +113,7 @@ concurrency:
 
 
 <p align="center">
-  <img src="./diagrams/cicd-cd-jobs.svg" height="700">
+  <img src="./diagrams/cicd-cd-jobs.svg" width="440">
 </p>
 
 

@@ -9,7 +9,7 @@
 ## Server Structure
 
 <p align="center">
-  <img src="./diagrams/infra-server-structure.svg" height="700">
+  <img src="./diagrams/infra-server-structure.svg" width="440">
 </p>
 
 ## Docker Containers
