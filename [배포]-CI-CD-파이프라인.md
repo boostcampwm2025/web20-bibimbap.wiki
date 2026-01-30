@@ -1,32 +1,17 @@
 # 배포: CI/CD 파이프라인
 
-> 이 문서는 BookstCamp 프로젝트의 CI/CD 파이프라인을 설명합니다.
-> GitHub Actions를 사용하여 자동화된 테스트와 배포를 수행합니다.
-
-<br>
-
-## 목차
-
-- [파이프라인 개요](#파이프라인-개요)
-- [CI 파이프라인](#ci-파이프라인)
-- [Production 배포 파이프라인](#production-배포-파이프라인)
-- [자동 롤백](#자동-롤백)
-- [워크플로우 파일](#워크플로우-파일)
-
-<br>
-
----
+> GitHub Actions를 사용한 자동화된 테스트와 배포
 
 ## 파이프라인 개요
 
 <p align="center">
-  <img src="./diagrams/cicd-overview.svg" width="800">
+  <img src="./diagrams/cicd-overview.svg" width="600">
 </p>
 
 | 단계 | 트리거 | 목적 |
 |------|--------|------|
 | **CI** | PR → develop | 코드 품질 검증, 빌드 테스트 |
-| **CD** | push → main | 프로덕션 배포, 모니터링 배포 |
+| **CD** | push → main | 프로덕션 배포 |
 
 <br>
 
@@ -34,164 +19,59 @@
 
 ## CI 파이프라인
 
-### 트리거 조건
+### 트리거
 
 ```yaml
 on:
   pull_request:
-    branches:
-      - develop
+    branches: [develop]
 ```
 
-- `develop` 브랜치로 PR 생성 시 자동 실행
-- 동일 브랜치에서 새 푸시 시 이전 워크플로우 자동 취소
-
 ### Job 구성
-
 
 <p align="center">
   <img src="./diagrams/cicd-ci-jobs.svg" height="600">
 </p>
 
-
-### lint-and-test Job
-
-Backend와 Frontend를 매트릭스로 병렬 실행:
-
-| 단계 | Backend | Frontend |
-|------|---------|----------|
-| 1. 의존성 설치 | ✅ | ✅ |
-| 2. Prisma generate | ✅ | - |
-| 3. ESLint | ✅ | ✅ |
-| 4. TypeScript 체크 | ✅ | ✅ |
-| 5. 단위 테스트 | ✅ | ✅ |
-| 6. 통합 테스트 | ✅ | - |
-| 7. 빌드 | ✅ | ✅ |
-
-### build-docker-images Job
-
-- lint-and-test와 **병렬 실행** (CI 시간 단축)
-- Docker 이미지 빌드 검증 (push 없음)
-- GitHub Actions 캐시 사용
-
-### ci-success Job
-
-- 모든 Job 완료 후 게이트 역할
-- PR 머지 조건으로 사용
+| Job | 설명 |
+|-----|------|
+| **lint-and-test** | ESLint, TypeScript 체크, 테스트 (Backend/Frontend 병렬) |
+| **build-docker-images** | Docker 이미지 빌드 검증 |
+| **ci-success** | 모든 Job 완료 게이트 (PR 머지 조건) |
 
 <br>
 
 ---
 
-## Production 배포 파이프라인
+## Production 배포
 
-### 트리거 조건
+### 트리거
 
 ```yaml
 on:
   push:
-    branches:
-      - main
-  workflow_dispatch:  # 수동 실행 가능
+    branches: [main]
+  workflow_dispatch:  # 수동 실행
 ```
-
-- `main` 브랜치에 푸시 시 자동 실행
-- GitHub Actions UI에서 수동 실행 가능
-
-### 동시성 제어
-
-```yaml
-concurrency:
-  group: deploy-production
-  cancel-in-progress: false
-```
-
-- 프로덕션 배포는 **한 번에 하나씩만** 실행
-- 진행 중인 배포가 있으면 새 배포는 대기
 
 ### Job 구성
-
 
 <p align="center">
   <img src="./diagrams/cicd-cd-jobs.svg" width="445">
 </p>
 
+| Job | 설명 |
+|-----|------|
+| **build-and-push** | NCP Registry에 이미지 푸시 |
+| **deploy** | SSH로 서버 배포 |
+| **deploy-monitoring** | 모니터링 서버 배포 |
+| **rollback** | 배포 실패 시 자동 롤백 |
 
-### build-and-push Job
-
-| 단계 | 설명 |
-|------|------|
-| 1. NCP Registry 로그인 | `secrets.NCP_REGISTRY_*` 사용 |
-| 2. 버전 추출 | `package.json`에서 버전 읽기 |
-| 3. Docker 이미지 빌드 | 멀티스테이지 빌드 |
-| 4. 이미지 푸시 | 2개 태그로 푸시 |
-
-**생성되는 이미지 태그:**
+### 이미지 태그
 
 ```
-{NCP_REGISTRY_URL}/bookstcamp-backend:production-latest
-{NCP_REGISTRY_URL}/bookstcamp-backend:v{version}
-{NCP_REGISTRY_URL}/bookstcamp-frontend:production-latest
-{NCP_REGISTRY_URL}/bookstcamp-frontend:v{version}
-```
-
-### deploy Job
-
-
-<p align="center">
-  <img src="./diagrams/cicd-deploy-sequence.svg" height="600">
-</p>
-
-
-**전송되는 파일:**
-
-| 파일/폴더 | 용도 |
-|-----------|------|
-| `scripts/` | 배포 스크립트 |
-| `nginx/` | Nginx 설정 |
-| `docker-compose.yml` | 컨테이너 구성 |
-| `.env.production` | 암호화된 환경변수 |
-| `.deploy.env` | 복호화된 임시 환경변수 |
-
-### deploy-monitoring Job
-
-- deploy Job 성공 후 실행
-- 모니터링 서버에 Prometheus, Grafana 배포
-- `docker-compose.monitoring.yml` 사용
-
-<br>
-
----
-
-## 자동 롤백
-
-### 트리거 조건
-
-```yaml
-rollback:
-  needs: deploy
-  if: failure()
-```
-
-- `deploy` Job이 **실패**하면 자동 실행
-- 수동 개입 없이 이전 상태로 복원
-
-### 롤백 프로세스
-
-
-<p align="center">
-  <img src="./diagrams/cicd-rollback-sequence.svg" height="400">
-</p>
-
-
-### 롤백 후 조치
-
-롤백이 발생하면 GitHub Actions 로그에 다음 메시지가 표시됩니다:
-
-```
-Production deployment failed and was rolled back
-Please check the logs and fix the issue before redeploying
-Investigate: ssh user@host 'cd ~/bookstcamp && docker compose logs'
+{NCP_REGISTRY}/bookstcamp-backend:production-latest
+{NCP_REGISTRY}/bookstcamp-backend:v{version}
 ```
 
 <br>
@@ -209,16 +89,9 @@ Investigate: ssh user@host 'cd ~/bookstcamp && docker compose logs'
 
 | Secret | 용도 |
 |--------|------|
-| `NCP_REGISTRY_URL` | NCP Container Registry URL |
-| `NCP_REGISTRY_USERNAME` | Registry 사용자명 |
-| `NCP_REGISTRY_PASSWORD` | Registry 비밀번호 |
-| `DOTENVX_PRIVATE_KEY_PRODUCTION` | 환경변수 복호화 키 |
-| `PRODUCTION_SERVER_HOST` | App 서버 호스트 |
-| `PRODUCTION_SERVER_USER` | App 서버 사용자 |
-| `PRODUCTION_SSH_PRIVATE_KEY` | App 서버 SSH 키 |
-| `MONITORING_SERVER_HOST` | 모니터링 서버 호스트 |
-| `MONITORING_SERVER_USER` | 모니터링 서버 사용자 |
-| `MONITORING_SSH_PRIVATE_KEY` | 모니터링 서버 SSH 키 |
-| `GRAFANA_ADMIN_USER` | Grafana 관리자 ID |
-| `GRAFANA_ADMIN_PASSWORD` | Grafana 관리자 비밀번호 |
+| `NCP_REGISTRY_*` | Container Registry 인증 |
+| `DOTENVX_PRIVATE_KEY_PRODUCTION` | 환경변수 복호화 |
+| `PRODUCTION_SERVER_*` | App 서버 SSH |
+| `MONITORING_SERVER_*` | 모니터링 서버 SSH |
+| `GRAFANA_ADMIN_*` | Grafana 인증 |
 
