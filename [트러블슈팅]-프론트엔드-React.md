@@ -13,9 +13,12 @@
 | 2026-01-23 | [세부정보 표시 안 됨](#프론트엔드-마이페이지-세부정보내용-시간-장소-등가-표시-안-됨) |
 | 2026-01-23 | [템플릿 생성 시 필드 ID 누락](#프론트엔드-템플릿-생성-시-slotschemaffields0id-should-not-be-empty-에러) |
 | 2026-01-23 | [템플릿 목록 하드코딩](#프론트엔드-이벤트-생성-페이지에서-생성한-템플릿이-안-보임) |
+| 2026-01-23 | [useOptimistic 상태 업데이트 에러](#프론트엔드-useoptimistic-상태-업데이트-에러) |
+| 2026-01-23 | [SlotList 필드 순서 문제](#프론트엔드-slotlist-필드-순서-문제) |
 | 2026-01-23 | [avatarUrl null 처리](#프론트엔드-avatarurl-null-처리) |
 | 2026-01-23 | [eventId 유효성 검사](#프론트엔드-eventid-유효성-검사) |
 | 2026-01-23 | [RegistrationStatus 타입 오타](#프론트엔드-registrationstatus-타입-오타) |
+| 2026-01-29 | [로그인 화면 불필요한 API 호출](#프론트엔드-로그인-화면-불필요한-api-호출) |
 
 <br>
 
@@ -293,6 +296,120 @@ useEffect(() => {
 
 ---
 
+### [프론트엔드] useOptimistic 상태 업데이트 에러
+
+> 2026-01-23
+
+**증상**
+
+템플릿 생성/수정/삭제 시 React 에러 발생:
+
+```
+Warning: An optimistic state update occurred outside a transition or action.
+```
+
+**원인**
+
+`useOptimistic` Hook의 상태 업데이트를 `startTransition` 없이 호출
+
+React 19의 `useOptimistic`은 상태 업데이트가 transition 또는 action 내에서 발생해야 함:
+
+```typescript
+// Before (잘못된 사용)
+const [optimisticTemplates, addOptimistic] = useOptimistic(templates);
+
+const handleCreate = async () => {
+  addOptimistic(newTemplate);  // transition 없이 호출 → 경고
+  await createTemplate(newTemplate);
+};
+```
+
+**해결**
+
+`startTransition`으로 optimistic 상태 업데이트 감싸기:
+
+```typescript
+// After (올바른 사용)
+import { startTransition } from 'react';
+
+const handleCreate = async () => {
+  startTransition(() => {
+    addOptimistic(newTemplate);
+  });
+  await createTemplate(newTemplate);
+};
+```
+
+**수정 파일**
+
+- `frontend/src/pages/manage-template/ManageTemplatePage.tsx`
+
+**관련 PR**
+
+- #174 fix: 템플릿 생성 실패 및 useOptimistic 오류 수정
+
+<br>
+
+---
+
+### [프론트엔드] SlotList 필드 순서 문제
+
+> 2026-01-23
+
+**증상**
+
+이벤트 상세 페이지의 슬롯 목록에서 필드 컬럼 순서가 잘못 표시됨:
+
+- 기존 표시: 내용 → 시작 시간 → 종료 시간 → 장소 → 멘토명 → **행사 날짜**
+- 기대 표시: 내용 → **행사 날짜** → 시작 시간 → 종료 시간 → 장소 → 멘토명
+
+**원인**
+
+SlotList 컴포넌트의 `FIELD_ORDER` 배열에 날짜 필드 ID로 `date`만 정의되어 있었음. 하지만 배포 DB의 slotSchema에서 실제 날짜 필드 ID는 `eventDate`였음:
+
+```typescript
+// SlotList.tsx
+const FIELD_ORDER = [
+  'content',
+  'date',      // ← 배포 DB에는 없음
+  'startTime',
+  'endTime',
+  // ...
+];
+```
+
+`eventDate`가 FIELD_ORDER에 없어서 정렬 시 맨 뒤로 배치됨.
+
+**해결**
+
+`FIELD_ORDER` 배열에 `eventDate` 추가:
+
+```typescript
+const FIELD_ORDER = [
+  'content',
+  'date',
+  'eventDate',  // 추가
+  'startTime',
+  'endTime',
+  'location',
+  'place',
+  'mentor',
+  'mentorName',
+];
+```
+
+**수정 파일**
+
+- `frontend/src/pages/event-detail/components/SlotList.tsx`
+
+**관련 PR**
+
+- #183 hotfix: SlotList 필드 순서에 eventDate 추가
+
+<br>
+
+---
+
 ### [프론트엔드] avatarUrl null 처리
 
 > 2026-01-23
@@ -352,6 +469,50 @@ useEffect(() => {
 **해결**
 
 `RegistrationStatus`로 수정, `REVOKED` 상태 추가
+
+<br>
+
+---
+
+### [프론트엔드] 로그인 화면 불필요한 API 호출
+
+> 2026-01-29
+
+**증상**
+
+로그인 화면 진입 시 불필요한 `/api/auth/me` API 호출 발생
+
+**원인**
+
+`AuthContext`나 `ProtectedRoute`에서 현재 사용자 정보를 확인하기 위해 `/api/auth/me`를 호출하는데, 로그인 화면에서는 이 호출이 불필요함:
+
+- 로그인 전이므로 당연히 인증 정보 없음
+- 401 에러 응답만 받게 됨
+- 불필요한 네트워크 요청 발생
+
+**해결**
+
+로그인 화면에서는 `/api/auth/me` 호출을 건너뛰도록 조건 추가:
+
+```typescript
+// 로그인 페이지에서는 me API 호출하지 않음
+const isLoginPage = location.pathname === '/login';
+
+useEffect(() => {
+  if (isLoginPage) return;  // 로그인 페이지면 호출 스킵
+
+  fetchCurrentUser();
+}, [isLoginPage]);
+```
+
+**수정 파일**
+
+- `frontend/src/contexts/AuthContext.tsx`
+- `frontend/src/pages/auth/login/LoginPage.tsx`
+
+**관련 PR**
+
+- #202 fix: 로그인 화면에서 api/auth/me 호출하지 않도록 수정
 
 <br>
 

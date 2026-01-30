@@ -9,11 +9,102 @@
 
 | 날짜 | 문제 |
 |------|------|
+| 2026-01-15 | [Redis-Docker 연동 문제](#백엔드-redis-docker-연동-문제) |
+| 2026-01-20 | [QueueCleanupProcessor 순환 참조 에러](#백엔드-queuecleanupprocessor-순환-참조-에러) |
 | 2026-01-22 | [슬롯 필드 타입 확장 (date)](#백엔드-슬롯-필드-타입-확장---date-타입-추가) |
 | 2026-01-23 | [GitHub OAuth 조직 연결 실패](#백엔드-github-oauth-조직-연결-실패-username-대소문자-문제) |
 | 2026-01-23 | [예약 API 응답에 slotSchema 없음](#백엔드-예약-api-응답에-slotschema가-없음) |
 | 2026-01-23 | [테스트 mock 보완](#백엔드-테스트-mock-보완) |
+| 2026-01-23 | [대기열 유령 유저 문제](#백엔드-대기열-유령-유저-문제) |
+| 2026-01-23 | [토큰 발급 race condition](#백엔드-토큰-발급-race-condition) |
+| 2026-01-23 | [sessionId 생성 버그](#백엔드-sessionid-생성-버그) |
+| 2026-01-27 | [예약 상태 실시간 반영 버그](#백엔드-예약-상태-실시간-반영-버그) |
+| 2026-01-29 | [예약 중복 체크 버그](#백엔드-예약-중복-체크-버그) |
 | 2026-01-30 | [운영진 초대 API 응답에 inviter 누락](#백엔드-운영진-초대-api-응답에-inviter-누락) |
+
+<br>
+
+---
+
+### [백엔드] Redis-Docker 연동 문제
+
+> 2026-01-15
+
+**증상**
+
+Docker 컨테이너에서 Redis와의 연결이 지속적으로 실패
+
+**원인**
+
+`docker-compose.dev.yml`에 Redis 환경변수가 누락되어 있었음
+
+**해결**
+
+`docker-compose.dev.yml`에 Redis 환경변수 명시:
+
+```yaml
+backend:
+  environment:
+    - REDIS_HOST=redis
+    - REDIS_PORT=6379
+```
+
+**수정 파일**
+
+- `docker-compose.dev.yml`
+
+**관련 PR**
+
+- #143 feat: 예약 API 동시성 제어 적용
+
+<br>
+
+---
+
+### [백엔드] QueueCleanupProcessor 순환 참조 에러
+
+> 2026-01-20
+
+**증상**
+
+NestJS 앱 기동 시 에러 발생:
+
+```
+UndefinedDependencyException: Nest can't resolve dependencies of QueueCleanupProcessor
+```
+
+**원인**
+
+`QueueCleanupProcessor`가 `QueueService`를 주입받고, 동시에 `QueueService`가 프로세서 파일에 정의된 상수를 참조하면서 순환 참조 발생
+
+```
+QueueService ──imports──> queue.constants (프로세서 파일에 정의)
+     ↑                              │
+     └── QueueCleanupProcessor ←────┘
+              (DI 주입)
+```
+
+**해결**
+
+두 클래스가 공통으로 사용하는 상수와 인터페이스를 별도 파일로 분리:
+
+```typescript
+// queue.constants.ts (새 파일)
+export const RESERVATION_QUEUE = 'reservation-queue';
+export const PROCESS_RESERVATION_JOB = 'process-reservation';
+export const HEARTBEAT_TTL = 60;
+// ... 기타 상수
+```
+
+**수정 파일**
+
+- `backend/src/queue/queue.constants.ts` (신규)
+- `backend/src/queue/queue.service.ts`
+- `backend/src/queue/queue-cleanup.processor.ts`
+
+**관련 PR**
+
+- #163 fix: QueueCleanupProcessor의 순환 참조 에러 해결
 
 <br>
 
@@ -192,6 +283,297 @@ export interface ReservationApiResponse {
 - `reservations.service.spec.ts` - `event.track`, `event.organizationId`, `event.startTime/endTime` 추가
 - `event-slots.service.spec.ts` - `reservations: []` 추가
 - `events.service.spec.ts` - `reservations` 포함 assertion 수정
+
+<br>
+
+---
+
+### [백엔드] 대기열 유령 유저 문제
+
+> 2026-01-23
+
+**증상**
+
+시간이 지나도 대기열에서 사용자가 삭제되지 않음 (유령 유저)
+
+**원인**
+
+1. `QueueService`의 `startCleanupJob / stopCleanupJob`이 실제로 호출되지 않아 cleanup 로직 미동작
+2. `statusKey (Hash + TTL)`는 TTL 만료로 삭제되지만, `queueKey (ZSET)`에서는 해당 유저가 자동 제거되지 않음
+3. 기존 방식은 cleanup 시 대기열 전체를 스캔하며 사용자별 status 존재 여부를 확인해야 해서 비효율적
+
+**해결**
+
+`statusKey` 기준 cleanup 방식을 제거하고, **heartbeat를 ZSET으로 관리**하는 구조로 변경:
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  변경 전: "살아있는 유저 확인" 방식                      │
+│  - 대기열 전체 스캔 → 각 유저 status 확인 → 삭제        │
+│  - O(n) 복잡도, 비효율적                                │
+│                                                         │
+│  변경 후: "만료된 유저만 선별 제거" 방식                 │
+│  - heartbeat ZSET에서 timestamp 기준으로 만료자 조회    │
+│  - ZRANGEBYSCORE로 O(log n + m) 복잡도                  │
+└─────────────────────────────────────────────────────────┘
+```
+
+**수정 파일**
+
+- `backend/src/queue/queue.service.ts`
+- `backend/src/queue/queue-cleanup.processor.ts`
+
+**관련 PR**
+
+- #181 feat: 대기열 안정화 및 정책 개선
+
+<br>
+
+---
+
+### [백엔드] 토큰 발급 race condition
+
+> 2026-01-23
+
+**증상**
+
+버튼 연속 클릭 등으로 동시 요청 시 나중 요청이 기존 토큰을 덮어씀
+
+**원인**
+
+`issueToken`에서 `SETEX` 명령어 사용. SETEX는 키가 이미 존재해도 덮어씀:
+
+```typescript
+// Before
+await this.redis.setex(tokenKey, TOKEN_TTL, token);
+```
+
+**해결**
+
+`SET NX EX` 방식으로 변경하여 **최초 1회만 토큰 발급**, 이후 중복 발급 요청 차단:
+
+```typescript
+// After
+const result = await this.redis.set(tokenKey, token, 'EX', TOKEN_TTL, 'NX');
+if (!result) {
+  // 이미 토큰이 존재하면 기존 토큰 반환
+  return this.redis.get(tokenKey);
+}
+```
+
+| 명령어 | 동작 |
+|--------|------|
+| `SETEX key ttl value` | 항상 덮어씀 |
+| `SET key value EX ttl NX` | 키가 없을 때만 설정 |
+
+**수정 파일**
+
+- `backend/src/queue/queue.service.ts`
+
+**관련 PR**
+
+- #181 feat: 대기열 안정화 및 정책 개선
+
+<br>
+
+---
+
+### [백엔드] sessionId 생성 버그
+
+> 2026-01-23
+
+**증상**
+
+대기열 진입 시 sessionId가 정상적으로 전달되지 않음
+
+**원인**
+
+`randomUUID`를 함수 참조로 넘기고 있어 실제 UUID 값이 생성되지 않음:
+
+```typescript
+// Before (잘못된 코드)
+const sessionId = randomUUID;  // 함수 참조
+const result = await this.queueService.enterQueue(
+  eventId,
+  userId,
+  sessionId(),  // 여기서 호출해도 이미 늦음
+);
+```
+
+**해결**
+
+함수를 바로 호출하여 UUID 값 생성:
+
+```typescript
+// After (수정된 코드)
+const sessionId = randomUUID();  // 함수 호출로 값 생성
+const result = await this.queueService.enterQueue(
+  eventId,
+  userId,
+  sessionId,
+);
+```
+
+**수정 파일**
+
+- `backend/src/queue/queue.controller.ts`
+
+**관련 PR**
+
+- #181 feat: 대기열 안정화 및 정책 개선
+
+<br>
+
+---
+
+### [백엔드] 예약 상태 실시간 반영 버그
+
+> 2026-01-27
+
+**증상**
+
+예약 신청 후 버튼이 바로 "예약 취소"로 변경되지 않고, 새로고침해야 반영됨
+
+**원인**
+
+기존 흐름:
+1. `apply()`: Redis 재고 차감 → Queue에 Job 추가
+2. `process()`: DB에 예약 레코드 생성 (CONFIRMED)
+
+문제점: Queue 처리가 완료되기 전까지 DB에 예약 레코드가 없어서 프론트엔드에서 예약 상태를 확인할 수 없음
+
+**해결**
+
+`apply()`에서 PENDING 레코드를 먼저 DB에 생성하고, `process()`에서 CONFIRMED로 업데이트:
+
+```typescript
+// reservations.service.ts - apply 메서드
+// PENDING 레코드 먼저 생성
+const reservation = await this.prisma.reservation.create({
+  data: {
+    userId,
+    slotId: dto.slotId,
+    status: 'PENDING',
+    groupNumber: eligibility.groupNumber,
+  },
+});
+
+// Queue에 Job 추가 (reservationId 포함)
+await this.reservationQueue.add(PROCESS_RESERVATION_JOB, {
+  reservationId: reservation.id,  // 추가
+  userId,
+  slotId: dto.slotId,
+  // ...
+});
+```
+
+```typescript
+// reservations.processor.ts - process 메서드
+// Before: create
+await tx.reservation.create({
+  data: { userId, slotId, status: 'CONFIRMED' },
+});
+
+// After: update
+await tx.reservation.update({
+  where: { id: reservationId },
+  data: { status: 'CONFIRMED' },
+});
+```
+
+**실패 시 보상 로직**
+
+```typescript
+// process 실패 시 PENDING → CANCELLED
+await this.prisma.reservation.update({
+  where: { id: reservationId },
+  data: { status: 'CANCELLED' },
+});
+```
+
+**수정 파일**
+
+- `backend/src/reservations/dto/reservation-job.dto.ts`
+- `backend/src/reservations/reservations.service.ts`
+- `backend/src/reservations/reservations.processor.ts`
+- `backend/src/reservations/reservations.processor.spec.ts`
+
+**관련 커밋**
+
+- `2a7ffbe` fix: 예약 상태 실시간 반영
+
+**관련 PR**
+
+- #193 fix: 예약 상태 실시간 반영
+
+<br>
+
+---
+
+### [백엔드] 예약 중복 체크 버그
+
+> 2026-01-29
+
+**증상**
+
+예약 처리 시 자기 자신의 예약을 중복으로 판정하여 예약 실패
+
+**원인**
+
+`reservations.processor.ts`에서 중복 예약 확인 시 현재 처리 중인 예약 ID를 제외하지 않음:
+
+```typescript
+// Before
+const existing = await tx.reservation.findFirst({
+  where: {
+    userId,
+    slotId,
+    status: { in: ['PENDING', 'CONFIRMED'] },
+    // 현재 예약이 PENDING 상태로 이미 존재 → 자기 자신을 중복으로 판정
+  },
+});
+```
+
+**해결**
+
+현재 처리 중인 예약 ID를 제외 조건에 추가:
+
+```typescript
+// After
+const existing = await tx.reservation.findFirst({
+  where: {
+    userId,
+    slotId,
+    status: { in: ['PENDING', 'CONFIRMED'] },
+    id: { not: reservationId },  // 자기 자신 제외
+  },
+});
+```
+
+팀 단위 예약에도 동일하게 적용:
+
+```typescript
+const existingTeam = await tx.reservation.findFirst({
+  where: {
+    slotId,
+    groupNumber,
+    status: { in: ['PENDING', 'CONFIRMED'] },
+    id: { not: reservationId },  // 자기 자신 제외
+  },
+});
+```
+
+**수정 파일**
+
+- `backend/src/reservations/reservations.processor.ts`
+
+**관련 커밋**
+
+- `452e48a` fix: 예약 처리 시 자기 자신을 중복으로 판정하는 버그 수정
+
+**관련 PR**
+
+- #203 fix: 예약 처리 시 자기 자신을 중복으로 판정하는 버그 수정
 
 <br>
 

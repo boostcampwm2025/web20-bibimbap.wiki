@@ -9,6 +9,10 @@
 
 | 날짜 | 문제 |
 |------|------|
+| 2026-01-13 | [Docker Prisma DB 연결 실패](#배포-docker-prisma-db-연결-실패) |
+| 2026-01-13 | [nginx healthcheck IPv6 이슈](#배포-nginx-healthcheck-ipv6-이슈) |
+| 2026-01-13 | [vite 포트 불일치 (502 Bad Gateway)](#배포-vite-포트-불일치-502-bad-gateway) |
+| 2026-01-14 | [환경변수 복호화 오류 (한 줄 누락)](#배포-환경변수-복호화-오류-한-줄-누락) |
 | 2026-01-22 | [피쳐 브랜치에서 프로덕션 배포](#배포-피쳐-브랜치에서-프로덕션-배포) |
 | 2026-01-22 | [/api/metrics 인증 우회](#배포-apimetrics-인증-우회) |
 | 2026-01-22 | [dotenvx 환경변수 복호화 실패](#배포-dotenvx-환경변수-복호화-실패) |
@@ -18,6 +22,197 @@
 | 2026-01-28 | [무중단 배포 (Zero-Downtime Deployment)](#배포-무중단-배포-zero-downtime-deployment) |
 | 2026-01-28 | [배포 전 코드 리뷰 - 주요 이슈 수정](#배포-배포-전-코드-리뷰---주요-이슈-수정) |
 | 2026-01-30 | [Redis 환경변수 전달 실패로 컨테이너 재시작 루프](#배포-redis-환경변수-전달-실패로-컨테이너-재시작-루프) |
+
+<br>
+
+---
+
+### [배포] Docker Prisma DB 연결 실패
+
+> 2026-01-13
+
+**증상**
+
+Docker 환경에서 Prisma DB 연결 실패. 환경 변수 설정을 변경해도 반영되지 않음.
+
+**원인**
+
+- `DATABASE_URL`이 `localhost` 기준으로 설정되어 있어 Docker 컨테이너 간 네트워크 연결 불가
+- Docker Compose 서비스 이름(`postgres`)을 호스트로 사용해야 함
+- Prisma CLI는 로컬 머신에서 실행되므로 `localhost` 필요
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  Docker 환경에서의 네트워크 구조                         │
+│                                                         │
+│  backend 컨테이너 → postgres:5432 (Docker 네트워크)     │
+│  로컬 Prisma CLI → localhost:5432 (호스트 머신)        │
+└─────────────────────────────────────────────────────────┘
+```
+
+**해결**
+
+1. Docker 런타임용과 로컬 CLI 실행용 환경 변수 분리
+2. Prisma DB 연결을 `ConfigModule` / `ConfigService` 기반으로 전환
+3. `.env.local` 파일 추가 (로컬 Prisma CLI용)
+
+**환경 변수 분리**
+
+| 파일 | DATABASE_URL | 용도 |
+|------|--------------|------|
+| `.env.development` | `postgresql://...@postgres:5432/...` | Docker 컨테이너 런타임 |
+| `.env.local` | `postgresql://...@localhost:5432/...` | 로컬 Prisma CLI |
+
+**로컬 Prisma 명령어**
+
+```bash
+pnpm db:migrate:local   # .env.local 사용
+pnpm db:generate:local
+pnpm db:studio:local
+```
+
+**수정 파일**
+
+- `.env.development`
+- `backend/prisma/schema.prisma`
+- `backend/src/prisma/` (src 디렉터리로 이동)
+- `package.json` (Prisma 스크립트 정리)
+
+**관련 PR**
+
+- #99 fix: Docker 환경에서 Prisma DB 연결 실패 문제 해결
+
+<br>
+
+---
+
+### [배포] nginx healthcheck IPv6 이슈
+
+> 2026-01-13
+
+**증상**
+
+`docker compose up` 실행 시 nginx 컨테이너가 `unhealthy` 상태로 표시됨
+
+```
+nginx   Restarting (1) Less than a second ago (unhealthy)
+```
+
+**원인**
+
+Docker v26+ 이후 `localhost`가 IPv6(`::1`)로 해석되어 연결 실패:
+
+```yaml
+# 기존 healthcheck (문제)
+healthcheck:
+  test: ["CMD-SHELL", "wget --spider http://localhost/health || exit 1"]
+```
+
+Alpine의 BusyBox wget에서 `--spider` 옵션도 호환 문제 있음.
+
+**해결**
+
+1. `localhost` → `127.0.0.1`로 변경 (명시적 IPv4)
+2. `--spider` → `-O /dev/null`로 변경 (Alpine 호환)
+
+```yaml
+# 수정된 healthcheck
+healthcheck:
+  test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/health || exit 1"]
+```
+
+**수정 파일**
+
+- `docker-compose.yml`
+- `docker-compose.dev.yml`
+
+**관련 PR**
+
+- #107 fix: nginx 설정 및 도커 파일 내용 수정
+
+<br>
+
+---
+
+### [배포] vite 포트 불일치 (502 Bad Gateway)
+
+> 2026-01-13
+
+**증상**
+
+`pnpm docker:local:up` 실행 시 502 Bad Gateway 에러
+
+**원인**
+
+nginx.conf는 `frontend:8080`을 기대하는데, 개발 환경에서 vite가 기본 포트 `5173`에서 실행됨:
+
+```nginx
+# nginx.conf
+upstream frontend {
+    server frontend:8080;  # 8080 포트 기대
+}
+```
+
+```yaml
+# docker-compose.dev.yml (기존)
+frontend:
+  command: pnpm --filter frontend dev -- --port 8080
+  # vite가 -- 뒤 옵션을 무시함
+```
+
+**해결**
+
+`pnpm exec`를 사용하여 vite CLI에 옵션 직접 전달:
+
+```yaml
+# docker-compose.dev.yml (수정)
+frontend:
+  command: pnpm --filter frontend exec vite --host 0.0.0.0 --port 8080
+```
+
+**결과**
+
+nginx.conf 하나로 개발/프로덕션 환경 모두 동작
+
+**수정 파일**
+
+- `docker-compose.dev.yml`
+
+**관련 PR**
+
+- #107 fix: nginx 설정 및 도커 파일 내용 수정
+
+<br>
+
+---
+
+### [배포] 환경변수 복호화 오류 (한 줄 누락)
+
+> 2026-01-14
+
+**증상**
+
+dotenvx로 `.env.development` 파일 복호화 실패
+
+**원인**
+
+`.env.development` 파일에서 한 줄이 누락되어 dotenvx가 파일을 올바르게 파싱하지 못함
+
+**해결**
+
+1. `.env.development` 파일 누락 줄 추가
+2. 배포 URL 확정에 따른 `.env.production` 환경변수 값 수정
+3. production 환경에서 cookie에 `secure` 옵션 적용 (HTTPS 환경에서만 쿠키 전송)
+
+**수정 파일**
+
+- `.env.development`
+- `.env.production`
+- `backend/src/auth/auth.controller.ts`
+
+**관련 PR**
+
+- #124 chore: 환경변수 복호화 오류 수정 및 배포 URL/쿠키 설정 정리
 
 <br>
 
