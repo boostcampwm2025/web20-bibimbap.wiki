@@ -1,16 +1,35 @@
 shape: sequence_diagram
 
-GA: GitHub Actions
-Server: Production Server
+GA: GitHub Actions {
+  icon: https://icon.icepanel.io/Technology/svg/GitHub-Actions.svg
+  style.fill: "#f5f5f5"
+}
+Server: Production Server {
+  icon: https://icon.icepanel.io/Technology/svg/Docker.svg
+  style.fill: "#dbeafe"
+}
 
 GA -> GA: deploy Job 실패 감지 {
   style.stroke: "#ef4444"
+  style.stroke-width: 2
 }
-GA -> Server: SSH 접속
+GA -> Server: SSH 접속 {
+  style.stroke: "#3490ff"
+}
 Server -> Server: rollback.sh 실행 {
   style.stroke: "#ef4444"
+  style.stroke-width: 2
 }
-Server -> Server: 컨테이너 중지
-Server -> Server: 이전 이미지로 재시작
-GA <- Server: 롤백 완료
-GA -> GA: 로그 확인 안내 메시지
+Server -> Server: 컨테이너 중지 {
+  style.stroke: "#ef4444"
+}
+Server -> Server: 이전 이미지로 재시작 {
+  style.stroke: "#22c55e"
+}
+GA <- Server: 롤백 완료 {
+  style.stroke: "#22c55e"
+  style.stroke-dash: 3
+}
+GA -> GA: 로그 확인 안내 메시지 {
+  style.stroke: "#71717a"
+}

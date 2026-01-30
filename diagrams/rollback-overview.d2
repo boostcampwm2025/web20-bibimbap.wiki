@@ -1,59 +1,76 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
 direction: down
 
 감지: 배포 실패 감지 {
-  shape: rectangle
-  style.fill: "#ef4444"
-  style.font-color: "#fff"
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+  style.border-radius: 8
 }
 
 자동가능: 자동 롤백 가능? {
   shape: diamond
-  style.fill: "#f59e0b"
-  style.font-color: "#fff"
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
 }
 
 자동롤백: 자동 롤백 실행 {
-  shape: rectangle
-  style.fill: "#22c55e"
-  style.font-color: "#fff"
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+  style.border-radius: 8
 }
 수동필요: 수동 롤백 필요 {
-  shape: rectangle
-  style.fill: "#71717a"
-  style.font-color: "#fff"
+  style.fill: "#f5f5f5"
+  style.stroke: "#71717a"
+  style.border-radius: 8
 }
 수동실행: rollback.sh 실행 {
-  shape: rectangle
-  style.fill: "#3490ff"
-  style.font-color: "#fff"
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+  style.border-radius: 8
 }
 
 복원: 이전 상태 복원 {
-  shape: rectangle
-  style.fill: "#22c55e"
-  style.font-color: "#fff"
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+  style.border-radius: 8
 }
 
 분석: 원인 분석 {
-  shape: rectangle
-  style.fill: "#8b5cf6"
-  style.font-color: "#fff"
+  style.fill: "#e0e7ff"
+  style.stroke: "#6366f1"
+  style.border-radius: 8
 }
 재배포: 수정 후 재배포 {
-  shape: rectangle
-  style.fill: "#3490ff"
-  style.font-color: "#fff"
+  icon: https://icon.icepanel.io/Technology/svg/GitHub-Actions.svg
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+  style.border-radius: 8
 }
 
 감지 -> 자동가능
 자동가능 -> 자동롤백: 예 {
   style.stroke: "#22c55e"
+  style.stroke-width: 2
+  style.animated: true
 }
 자동가능 -> 수동필요: 아니오 {
   style.stroke: "#ef4444"
 }
 수동필요 -> 수동실행
-자동롤백 -> 복원
-수동실행 -> 복원
+자동롤백 -> 복원 {
+  style.stroke: "#22c55e"
+  style.animated: true
+}
+수동실행 -> 복원 {
+  style.stroke: "#3490ff"
+}
 복원 -> 분석
-분석 -> 재배포
+분석 -> 재배포 {
+  style.stroke: "#3490ff"
+  style.animated: true
+}

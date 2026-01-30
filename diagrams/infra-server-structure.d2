@@ -1,90 +1,153 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+classes: {
+  server: {
+    style.fill: "#e4effe"
+    style.stroke: "#3490ff"
+    style.border-radius: 12
+    style.shadow: true
+  }
+  app: {
+    style.fill: "#3490ff"
+    style.font-color: "#fff"
+    style.border-radius: 8
+  }
+  db: {
+    style.fill: "#f59e0b"
+    style.font-color: "#fff"
+  }
+  monitoring: {
+    style.fill: "#ec4899"
+    style.font-color: "#fff"
+    style.border-radius: 8
+  }
+  exporter: {
+    style.fill: "#71717a"
+    style.font-color: "#fff"
+    style.border-radius: 4
+    style.font-size: 13
+  }
+}
+
 direction: down
 
 VPC: NCP VPC (10.0.0.0/16) {
-  style.fill: "#f0f4fa"
+  style.fill: "#f8fafc"
   style.stroke: "#3490ff"
+  style.stroke-width: 2
+  style.border-radius: 16
 
   APP: App Server\nbookstcamp-server {
-    style.fill: "#e4effe"
+    class: server
 
     nginx: Nginx {
-      shape: rectangle
-      style.fill: "#22c55e"
-      style.font-color: "#fff"
+      icon: https://icon.icepanel.io/Technology/svg/NGINX.svg
+      style.fill: "#dcfce7"
+      style.stroke: "#22c55e"
+      style.border-radius: 8
     }
     backend: Backend {
-      shape: rectangle
-      style.fill: "#3490ff"
-      style.font-color: "#fff"
+      icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
+      style.fill: "#dcfce7"
+      style.stroke: "#22c55e"
+      style.border-radius: 8
     }
     frontend: Frontend {
-      shape: rectangle
-      style.fill: "#8b5cf6"
-      style.font-color: "#fff"
+      icon: https://icon.icepanel.io/Technology/svg/React.svg
+      style.fill: "#e0e7ff"
+      style.stroke: "#6366f1"
+      style.border-radius: 8
     }
     redis: Redis {
+      icon: https://icon.icepanel.io/Technology/svg/Redis.svg
       shape: cylinder
-      style.fill: "#ef4444"
-      style.font-color: "#fff"
+      style.fill: "#fee2e2"
+      style.stroke: "#ef4444"
     }
     node_exp: Node Exporter {
-      shape: rectangle
-      style.fill: "#71717a"
-      style.font-color: "#fff"
+      class: exporter
     }
     redis_exp: Redis Exporter {
-      shape: rectangle
-      style.fill: "#71717a"
-      style.font-color: "#fff"
+      class: exporter
     }
   }
 
   DB: DB Server\nbookstcamp-db {
     style.fill: "#fef3c7"
+    style.stroke: "#f59e0b"
+    style.border-radius: 12
+    style.shadow: true
 
     postgres: PostgreSQL {
+      icon: https://icon.icepanel.io/Technology/svg/PostgresSQL.svg
       shape: cylinder
-      style.fill: "#f59e0b"
-      style.font-color: "#fff"
+      style.fill: "#dbeafe"
+      style.stroke: "#3b82f6"
     }
   }
 
   MON: Monitoring Server\nbookstcamp-monitoring {
     style.fill: "#fce7f3"
+    style.stroke: "#ec4899"
+    style.border-radius: 12
+    style.shadow: true
 
     prometheus: Prometheus {
-      shape: rectangle
-      style.fill: "#ec4899"
-      style.font-color: "#fff"
+      icon: https://icon.icepanel.io/Technology/svg/Prometheus.svg
+      style.fill: "#ffedd5"
+      style.stroke: "#f97316"
+      style.border-radius: 8
     }
     grafana: Grafana {
-      shape: rectangle
-      style.fill: "#f97316"
-      style.font-color: "#fff"
+      icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
+      style.fill: "#ffedd5"
+      style.stroke: "#f97316"
+      style.border-radius: 8
     }
   }
 }
 
 Internet: Internet {
-  shape: cloud
-  style.fill: "#e4e4e7"
+  icon: https://icons.terrastruct.com/essentials%2F140-internet.svg
+  shape: image
+  width: 80
+  height: 80
 }
 
 Internet -> VPC.APP.nginx: HTTPS 443 {
   style.stroke: "#22c55e"
-  style.stroke-width: 2
+  style.stroke-width: 3
+  style.animated: true
 }
-VPC.APP.nginx -> VPC.APP.backend
-VPC.APP.nginx -> VPC.APP.frontend
-VPC.APP.backend -> VPC.APP.redis
+VPC.APP.nginx -> VPC.APP.backend: /api/* {
+  style.stroke: "#3490ff"
+  style.stroke-width: 2
+  style.animated: true
+}
+VPC.APP.nginx -> VPC.APP.frontend: /* {
+  style.stroke: "#8b5cf6"
+  style.stroke-width: 2
+  style.animated: true
+}
+VPC.APP.backend -> VPC.APP.redis {
+  style.stroke: "#ef4444"
+  style.stroke-width: 2
+  style.animated: true
+}
 VPC.APP.backend -> VPC.DB.postgres: TCP 5432 {
   style.stroke: "#f59e0b"
+  style.stroke-width: 2
+  style.animated: true
 }
 VPC.MON.prometheus -> VPC.APP: 메트릭 수집 {
   style.stroke: "#ec4899"
-  style.stroke-dash: 3
+  style.stroke-dash: 5
 }
 VPC.MON.prometheus -> VPC.DB: 메트릭 수집 {
   style.stroke: "#ec4899"
-  style.stroke-dash: 3
+  style.stroke-dash: 5
 }

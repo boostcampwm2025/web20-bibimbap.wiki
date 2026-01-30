@@ -1,39 +1,59 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
 direction: down
 
 CD: Production 배포 {
   style.fill: "#dcfce7"
   style.stroke: "#22c55e"
+  style.border-radius: 16
+  style.shadow: true
 
   build_be: build-and-push\n(backend) {
-    shape: rectangle
-    style.fill: "#3490ff"
-    style.font-color: "#fff"
+    icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
   }
   build_fe: build-and-push\n(frontend) {
-    shape: rectangle
-    style.fill: "#8b5cf6"
-    style.font-color: "#fff"
+    icon: https://icon.icepanel.io/Technology/svg/React.svg
+    style.fill: "#e0e7ff"
+    style.stroke: "#6366f1"
+    style.border-radius: 8
   }
   deploy: deploy {
-    shape: rectangle
-    style.fill: "#22c55e"
-    style.font-color: "#fff"
+    style.fill: "#dbeafe"
+    style.stroke: "#3490ff"
+    style.border-radius: 8
   }
   mon: deploy-monitoring {
-    shape: rectangle
-    style.fill: "#ec4899"
-    style.font-color: "#fff"
+    icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
+    style.fill: "#fce7f3"
+    style.stroke: "#ec4899"
+    style.border-radius: 8
   }
   rollback: rollback\n(실패 시) {
-    shape: rectangle
-    style.fill: "#ef4444"
-    style.font-color: "#fff"
+    style.fill: "#fee2e2"
+    style.stroke: "#ef4444"
+    style.border-radius: 8
   }
 }
 
-CD.build_be -> CD.deploy
-CD.build_fe -> CD.deploy
-CD.deploy -> CD.mon
+CD.build_be -> CD.deploy {
+  style.stroke: "#22c55e"
+  style.animated: true
+}
+CD.build_fe -> CD.deploy {
+  style.stroke: "#22c55e"
+  style.animated: true
+}
+CD.deploy -> CD.mon {
+  style.stroke: "#ec4899"
+  style.animated: true
+}
 CD.deploy -> CD.rollback: 실패 {
   style.stroke: "#ef4444"
   style.stroke-dash: 3

@@ -1,44 +1,69 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
 direction: down
 
 CI: CI 파이프라인 {
   style.fill: "#f0f4fa"
   style.stroke: "#3490ff"
+  style.border-radius: 16
+  style.shadow: true
 
   Parallel: 병렬 실행 {
     style.fill: "#e4effe"
     style.stroke: "#3490ff"
     style.stroke-dash: 3
+    style.border-radius: 12
 
     lint_be: lint-and-test\n(backend) {
-      shape: rectangle
-      style.fill: "#3490ff"
-      style.font-color: "#fff"
+      icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
+      style.fill: "#dcfce7"
+      style.stroke: "#22c55e"
+      style.border-radius: 8
     }
     lint_fe: lint-and-test\n(frontend) {
-      shape: rectangle
-      style.fill: "#8b5cf6"
-      style.font-color: "#fff"
+      icon: https://icon.icepanel.io/Technology/svg/React.svg
+      style.fill: "#e0e7ff"
+      style.stroke: "#6366f1"
+      style.border-radius: 8
     }
     build_be: build-docker-images\n(backend) {
-      shape: rectangle
-      style.fill: "#3490ff"
-      style.font-color: "#fff"
+      icon: https://icon.icepanel.io/Technology/svg/Docker.svg
+      style.fill: "#dcfce7"
+      style.stroke: "#22c55e"
+      style.border-radius: 8
     }
     build_fe: build-docker-images\n(frontend) {
-      shape: rectangle
-      style.fill: "#8b5cf6"
-      style.font-color: "#fff"
+      icon: https://icon.icepanel.io/Technology/svg/Docker.svg
+      style.fill: "#e0e7ff"
+      style.stroke: "#6366f1"
+      style.border-radius: 8
     }
   }
 
   gate: ci-success\n(게이트) {
-    shape: rectangle
-    style.fill: "#22c55e"
-    style.font-color: "#fff"
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
   }
 }
 
-CI.Parallel.lint_be -> CI.gate
-CI.Parallel.lint_fe -> CI.gate
-CI.Parallel.build_be -> CI.gate
-CI.Parallel.build_fe -> CI.gate
+CI.Parallel.lint_be -> CI.gate {
+  style.stroke: "#22c55e"
+  style.animated: true
+}
+CI.Parallel.lint_fe -> CI.gate {
+  style.stroke: "#22c55e"
+  style.animated: true
+}
+CI.Parallel.build_be -> CI.gate {
+  style.stroke: "#22c55e"
+  style.animated: true
+}
+CI.Parallel.build_fe -> CI.gate {
+  style.stroke: "#22c55e"
+  style.animated: true
+}

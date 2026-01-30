@@ -1,24 +1,55 @@
 shape: sequence_diagram
 
-Deploy: deploy.sh
-Redis: Redis
-Backend: Backend
-Frontend: Frontend
-Nginx: Nginx
+Deploy: deploy.sh {
+  style.fill: "#dbeafe"
+}
+Redis: Redis {
+  icon: https://icon.icepanel.io/Technology/svg/Redis.svg
+  style.fill: "#fee2e2"
+}
+Backend: Backend {
+  icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
+  style.fill: "#dcfce7"
+}
+Frontend: Frontend {
+  icon: https://icon.icepanel.io/Technology/svg/React.svg
+  style.fill: "#e0e7ff"
+}
+Nginx: Nginx {
+  icon: https://icon.icepanel.io/Technology/svg/NGINX.svg
+  style.fill: "#dcfce7"
+}
 
-Deploy -> Redis: 1. Redis 업데이트
+Deploy -> Redis: 1. Redis 업데이트 {
+  style.stroke: "#ef4444"
+}
 Deploy -> Backend: 2. Backend 롤링 업데이트 {
+  style.stroke: "#22c55e"
+  style.stroke-width: 2
+}
+Backend -> Backend: 새 컨테이너 시작 {
+  style.stroke: "#22c55e"
+}
+Backend -> Backend: 헬스체크 {
   style.stroke: "#3490ff"
 }
-Backend -> Backend: 새 컨테이너 시작
-Backend -> Backend: 헬스체크
-Backend -> Backend: 이전 컨테이너 종료
+Backend -> Backend: 이전 컨테이너 종료 {
+  style.stroke: "#71717a"
+}
 Deploy -> Frontend: 3. Frontend 롤링 업데이트 {
   style.stroke: "#8b5cf6"
+  style.stroke-width: 2
 }
-Frontend -> Frontend: 새 컨테이너 시작
-Frontend -> Frontend: 헬스체크
-Frontend -> Frontend: 이전 컨테이너 종료
+Frontend -> Frontend: 새 컨테이너 시작 {
+  style.stroke: "#8b5cf6"
+}
+Frontend -> Frontend: 헬스체크 {
+  style.stroke: "#3490ff"
+}
+Frontend -> Frontend: 이전 컨테이너 종료 {
+  style.stroke: "#71717a"
+}
 Deploy -> Nginx: 4. Nginx 리로드 {
   style.stroke: "#22c55e"
+  style.stroke-width: 2
 }

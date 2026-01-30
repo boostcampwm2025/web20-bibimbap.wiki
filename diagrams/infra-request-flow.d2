@@ -1,20 +1,41 @@
 shape: sequence_diagram
 
-Client: Client
-Nginx: Nginx
-Frontend: Frontend
-Backend: Backend
-Redis: Redis
-PostgreSQL: PostgreSQL
+Client: Client {
+  icon: https://icons.terrastruct.com/essentials%2F365-user.svg
+  style.fill: "#f5f5f5"
+}
+Nginx: Nginx {
+  icon: https://icon.icepanel.io/Technology/svg/NGINX.svg
+  style.fill: "#dcfce7"
+}
+Frontend: Frontend {
+  icon: https://icon.icepanel.io/Technology/svg/React.svg
+  style.fill: "#e0e7ff"
+}
+Backend: Backend {
+  icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
+  style.fill: "#dcfce7"
+}
+Redis: Redis {
+  icon: https://icon.icepanel.io/Technology/svg/Redis.svg
+  style.fill: "#fee2e2"
+}
+PostgreSQL: PostgreSQL {
+  icon: https://icon.icepanel.io/Technology/svg/PostgresSQL.svg
+  style.fill: "#dbeafe"
+}
 
-Client -> Nginx: HTTPS 요청
-Client <- Nginx: " "
+Client -> Nginx: HTTPS 요청 {
+  style.stroke: "#22c55e"
+  style.stroke-width: 2
+}
 
 Nginx -> Frontend: 정적 리소스 (/) {
   style.stroke: "#8b5cf6"
 }
 Nginx <- Frontend: HTML/JS/CSS {
   style.stroke: "#8b5cf6"
+  style.stroke-dash: 3
 }
 Client <- Nginx: 응답
 
@@ -29,8 +50,10 @@ Backend -> PostgreSQL: DB 쿼리 {
 }
 Backend <- PostgreSQL: 데이터 {
   style.stroke: "#f59e0b"
+  style.stroke-dash: 3
 }
 Nginx <- Backend: JSON 응답 {
   style.stroke: "#3490ff"
+  style.stroke-dash: 3
 }
 Client <- Nginx: 응답

@@ -1,42 +1,64 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
 direction: down
 
 선택: 배포 방법 선택 {
   shape: diamond
-  style.fill: "#f59e0b"
-  style.font-color: "#fff"
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
 }
 
 일반: PR 머지 → main {
-  shape: rectangle
-  style.fill: "#71717a"
-  style.font-color: "#fff"
+  icon: https://icon.icepanel.io/Technology/svg/GitHub.svg
+  style.fill: "#f5f5f5"
+  style.stroke: "#71717a"
+  style.border-radius: 8
 }
-긴급: GitHub Actions 수동 실행 {
-  shape: rectangle
-  style.fill: "#f59e0b"
-  style.font-color: "#fff"
+긴급: GitHub Actions\n수동 실행 {
+  icon: https://icon.icepanel.io/Technology/svg/GitHub-Actions.svg
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
+  style.border-radius: 8
 }
 특수: 서버 직접 접속 {
-  shape: rectangle
-  style.fill: "#ef4444"
-  style.font-color: "#fff"
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+  style.border-radius: 8
 }
 
 자동배포: 자동 배포 {
-  shape: rectangle
-  style.fill: "#22c55e"
-  style.font-color: "#fff"
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+  style.border-radius: 8
 }
 수동실행: deploy.sh 실행 {
-  shape: rectangle
-  style.fill: "#3490ff"
-  style.font-color: "#fff"
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+  style.border-radius: 8
 }
 
-선택 -> 일반: 일반
-선택 -> 긴급: 긴급
-선택 -> 특수: 특수
+선택 -> 일반: 일반 {
+  style.stroke: "#71717a"
+}
+선택 -> 긴급: 긴급 {
+  style.stroke: "#f59e0b"
+}
+선택 -> 특수: 특수 {
+  style.stroke: "#ef4444"
+}
 
-일반 -> 자동배포
-긴급 -> 자동배포
-특수 -> 수동실행
+일반 -> 자동배포 {
+  style.stroke: "#22c55e"
+  style.animated: true
+}
+긴급 -> 자동배포 {
+  style.stroke: "#22c55e"
+  style.animated: true
+}
+특수 -> 수동실행 {
+  style.stroke: "#3490ff"
+}

@@ -1,57 +1,75 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
 direction: down
 
 Docker: Docker Network\nbookstcamp-production-network {
   style.fill: "#f0f4fa"
   style.stroke: "#3490ff"
   style.stroke-width: 2
+  style.border-radius: 16
+  style.shadow: true
 
   nginx: nginx\n:80, :443 {
-    shape: hexagon
-    style.fill: "#22c55e"
-    style.font-color: "#fff"
+    icon: https://icon.icepanel.io/Technology/svg/NGINX.svg
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
   }
 
   backend: backend\n:3001 {
-    shape: hexagon
-    style.fill: "#3490ff"
-    style.font-color: "#fff"
+    icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
   }
 
   frontend: frontend\n:8080 {
-    shape: hexagon
-    style.fill: "#8b5cf6"
-    style.font-color: "#fff"
+    icon: https://icon.icepanel.io/Technology/svg/React.svg
+    style.fill: "#e0e7ff"
+    style.stroke: "#6366f1"
+    style.border-radius: 8
   }
 
   redis: redis\n:6379 {
+    icon: https://icon.icepanel.io/Technology/svg/Redis.svg
     shape: cylinder
-    style.fill: "#ef4444"
-    style.font-color: "#fff"
+    style.fill: "#fee2e2"
+    style.stroke: "#ef4444"
   }
 
   node_exp: node-exporter\n:9100 {
-    shape: hexagon
-    style.fill: "#71717a"
-    style.font-color: "#fff"
+    style.fill: "#f5f5f5"
+    style.stroke: "#71717a"
+    style.border-radius: 8
   }
 
   redis_exp: redis-exporter\n:9121 {
-    shape: hexagon
-    style.fill: "#71717a"
-    style.font-color: "#fff"
+    style.fill: "#f5f5f5"
+    style.stroke: "#71717a"
+    style.border-radius: 8
   }
 }
 
 Docker.nginx -> Docker.backend: /api/* {
   style.stroke: "#3490ff"
+  style.stroke-width: 2
+  style.animated: true
 }
 Docker.nginx -> Docker.frontend: /* {
   style.stroke: "#8b5cf6"
+  style.stroke-width: 2
+  style.animated: true
 }
 Docker.backend -> Docker.redis {
   style.stroke: "#ef4444"
+  style.stroke-width: 2
+  style.animated: true
 }
 Docker.redis_exp -> Docker.redis: 메트릭 {
   style.stroke: "#71717a"
-  style.stroke-dash: 3
+  style.stroke-dash: 5
 }

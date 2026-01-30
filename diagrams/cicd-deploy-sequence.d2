@@ -1,17 +1,38 @@
 shape: sequence_diagram
 
-GA: GitHub Actions
-Server: Production Server
+GA: GitHub Actions {
+  icon: https://icon.icepanel.io/Technology/svg/GitHub-Actions.svg
+  style.fill: "#f5f5f5"
+}
+Server: Production Server {
+  icon: https://icon.icepanel.io/Technology/svg/Docker.svg
+  style.fill: "#dbeafe"
+}
 
-GA -> GA: dotenvx로 DATABASE_URL 복호화
-GA -> GA: deploy.env 생성
+GA -> GA: dotenvx로 DATABASE_URL 복호화 {
+  style.stroke: "#71717a"
+}
+GA -> GA: deploy.env 생성 {
+  style.stroke: "#71717a"
+}
 GA -> Server: SCP 파일 전송 {
   style.stroke: "#3490ff"
+  style.stroke-width: 2
 }
 GA -> Server: SSH 접속 {
   style.stroke: "#3490ff"
 }
-Server -> Server: deploy.sh 실행
-GA <- Server: 배포 결과
-GA -> Server: 컨테이너 상태 확인
-GA -> Server: 리소스 사용량 확인
+Server -> Server: deploy.sh 실행 {
+  style.stroke: "#22c55e"
+  style.stroke-width: 2
+}
+GA <- Server: 배포 결과 {
+  style.stroke: "#22c55e"
+  style.stroke-dash: 3
+}
+GA -> Server: 컨테이너 상태 확인 {
+  style.stroke: "#71717a"
+}
+GA -> Server: 리소스 사용량 확인 {
+  style.stroke: "#71717a"
+}

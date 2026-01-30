@@ -1,48 +1,67 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
 direction: right
 
 Public: Public Subnet {
   style.fill: "#e4effe"
   style.stroke: "#3490ff"
+  style.border-radius: 12
+  style.shadow: true
 
   APP: App Server {
-    shape: rectangle
-    style.fill: "#3490ff"
-    style.font-color: "#fff"
+    icon: https://icon.icepanel.io/Technology/svg/Docker.svg
+    style.fill: "#dbeafe"
+    style.stroke: "#3490ff"
+    style.border-radius: 8
   }
   MON: Monitoring Server {
-    shape: rectangle
-    style.fill: "#ec4899"
-    style.font-color: "#fff"
+    icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
+    style.fill: "#fce7f3"
+    style.stroke: "#ec4899"
+    style.border-radius: 8
   }
 }
 
 Private: Private Subnet {
   style.fill: "#fef3c7"
   style.stroke: "#f59e0b"
+  style.border-radius: 12
+  style.shadow: true
 
   DB: DB Server {
-    shape: rectangle
-    style.fill: "#f59e0b"
-    style.font-color: "#fff"
+    icon: https://icon.icepanel.io/Technology/svg/PostgresSQL.svg
+    style.fill: "#dbeafe"
+    style.stroke: "#3b82f6"
+    style.border-radius: 8
   }
 }
 
 Internet: Internet {
-  shape: cloud
-  style.fill: "#e4e4e7"
+  icon: https://icons.terrastruct.com/essentials%2F140-internet.svg
+  shape: image
+  width: 64
+  height: 64
 }
 
 Internet -> Public.APP: HTTPS {
   style.stroke: "#22c55e"
   style.stroke-width: 2
+  style.animated: true
 }
 Internet -> Public.MON: Grafana {
   style.stroke: "#ec4899"
+  style.stroke-width: 2
 }
 Public.APP -> Private.DB: PostgreSQL {
   style.stroke: "#f59e0b"
+  style.stroke-width: 2
+  style.animated: true
 }
 Public.MON -> Public.APP: 메트릭 수집 {
   style.stroke: "#ec4899"
-  style.stroke-dash: 3
+  style.stroke-dash: 5
 }

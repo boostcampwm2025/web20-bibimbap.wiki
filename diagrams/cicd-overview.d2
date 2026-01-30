@@ -1,28 +1,38 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
 direction: right
 
 CI: CI (PR → develop) {
   style.fill: "#e4effe"
   style.stroke: "#3490ff"
+  style.border-radius: 12
+  style.shadow: true
 
   pr: PR 생성 {
-    shape: rectangle
-    style.fill: "#71717a"
-    style.font-color: "#fff"
+    icon: https://icon.icepanel.io/Technology/svg/GitHub.svg
+    style.fill: "#f5f5f5"
+    style.stroke: "#71717a"
+    style.border-radius: 8
   }
   lint: Lint & Test {
-    shape: rectangle
-    style.fill: "#3490ff"
-    style.font-color: "#fff"
+    style.fill: "#dbeafe"
+    style.stroke: "#3490ff"
+    style.border-radius: 8
   }
   build: Docker Build {
-    shape: rectangle
-    style.fill: "#3490ff"
-    style.font-color: "#fff"
+    icon: https://icon.icepanel.io/Technology/svg/Docker.svg
+    style.fill: "#dbeafe"
+    style.stroke: "#3490ff"
+    style.border-radius: 8
   }
   check: CI 성공? {
     shape: diamond
-    style.fill: "#f59e0b"
-    style.font-color: "#fff"
+    style.fill: "#fef3c7"
+    style.stroke: "#f59e0b"
   }
 
   pr -> lint
@@ -33,36 +43,41 @@ CI: CI (PR → develop) {
 CD: CD (push → main) {
   style.fill: "#dcfce7"
   style.stroke: "#22c55e"
+  style.border-radius: 12
+  style.shadow: true
 
   merge: main 머지 {
-    shape: rectangle
-    style.fill: "#71717a"
-    style.font-color: "#fff"
+    icon: https://icon.icepanel.io/Technology/svg/GitHub.svg
+    style.fill: "#f5f5f5"
+    style.stroke: "#71717a"
+    style.border-radius: 8
   }
   push: Build & Push {
-    shape: rectangle
-    style.fill: "#22c55e"
-    style.font-color: "#fff"
+    icon: https://icon.icepanel.io/Technology/svg/Docker.svg
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
   }
   deploy: Deploy to Server {
-    shape: rectangle
-    style.fill: "#22c55e"
-    style.font-color: "#fff"
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+    style.border-radius: 8
   }
   mon: Deploy Monitoring {
-    shape: rectangle
-    style.fill: "#ec4899"
-    style.font-color: "#fff"
+    icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
+    style.fill: "#fce7f3"
+    style.stroke: "#ec4899"
+    style.border-radius: 8
   }
   success: 배포 성공? {
     shape: diamond
-    style.fill: "#f59e0b"
-    style.font-color: "#fff"
+    style.fill: "#fef3c7"
+    style.stroke: "#f59e0b"
   }
   rollback: 자동 롤백 {
-    shape: rectangle
-    style.fill: "#ef4444"
-    style.font-color: "#fff"
+    style.fill: "#fee2e2"
+    style.stroke: "#ef4444"
+    style.border-radius: 8
   }
 
   merge -> push
@@ -71,10 +86,12 @@ CD: CD (push → main) {
   deploy -> success
   success -> rollback: 실패 {
     style.stroke: "#ef4444"
+    style.stroke-dash: 3
   }
 }
 
 CI.check -> CD.merge: 성공 {
   style.stroke: "#22c55e"
   style.stroke-width: 2
+  style.animated: true
 }

@@ -1,63 +1,72 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
 direction: down
 
 문제: 문제 발생 {
   shape: oval
-  style.fill: "#ef4444"
-  style.font-color: "#fff"
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
 }
 
 서비스중단: 서비스 중단? {
   shape: diamond
-  style.fill: "#f59e0b"
-  style.font-color: "#fff"
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
 }
 
 즉시롤백: 즉시 롤백 {
-  shape: rectangle
-  style.fill: "#ef4444"
-  style.font-color: "#fff"
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+  style.border-radius: 8
 }
 
 핵심기능: 핵심 기능 영향? {
   shape: diamond
-  style.fill: "#f59e0b"
-  style.font-color: "#fff"
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
 }
 
 빠른수정: 빠른 수정 가능? {
   shape: diamond
-  style.fill: "#f59e0b"
-  style.font-color: "#fff"
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
 }
 
 핫픽스검토: 핫픽스 검토 {
-  shape: rectangle
-  style.fill: "#8b5cf6"
-  style.font-color: "#fff"
+  style.fill: "#e0e7ff"
+  style.stroke: "#6366f1"
+  style.border-radius: 8
 }
 
 핫픽스배포: 핫픽스 배포 {
-  shape: rectangle
-  style.fill: "#22c55e"
-  style.font-color: "#fff"
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+  style.border-radius: 8
 }
 
 모니터링: 모니터링 후 결정 {
-  shape: rectangle
-  style.fill: "#3490ff"
-  style.font-color: "#fff"
+  icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+  style.border-radius: 8
 }
 
 문제 -> 서비스중단
 서비스중단 -> 즉시롤백: 예 {
   style.stroke: "#ef4444"
   style.stroke-width: 2
+  style.animated: true
 }
 서비스중단 -> 핵심기능: 아니오
 핵심기능 -> 빠른수정: 예
 핵심기능 -> 핫픽스검토: 아니오
 빠른수정 -> 핫픽스배포: 예 {
   style.stroke: "#22c55e"
+  style.animated: true
 }
 빠른수정 -> 즉시롤백: 아니오 {
   style.stroke: "#ef4444"

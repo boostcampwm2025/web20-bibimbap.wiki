@@ -1,83 +1,103 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
 direction: down
 
 시작: 시작 {
   shape: oval
-  style.fill: "#71717a"
-  style.font-color: "#fff"
+  style.fill: "#f5f5f5"
+  style.stroke: "#71717a"
 }
 
 검사: 배포 전 검사 {
-  shape: rectangle
-  style.fill: "#3490ff"
-  style.font-color: "#fff"
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+  style.border-radius: 8
 }
 환경변수: 환경변수 검증 {
-  shape: rectangle
-  style.fill: "#3490ff"
-  style.font-color: "#fff"
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+  style.border-radius: 8
 }
 로그인: NCP Registry 로그인 {
-  shape: rectangle
-  style.fill: "#3490ff"
-  style.font-color: "#fff"
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+  style.border-radius: 8
 }
 백업: 컨테이너 상태 백업 {
-  shape: rectangle
-  style.fill: "#8b5cf6"
-  style.font-color: "#fff"
+  style.fill: "#e0e7ff"
+  style.stroke: "#6366f1"
+  style.border-radius: 8
 }
 정리: Docker 리소스 정리 {
-  shape: rectangle
-  style.fill: "#71717a"
-  style.font-color: "#fff"
+  style.fill: "#f5f5f5"
+  style.stroke: "#71717a"
+  style.border-radius: 8
 }
 pull: 최신 이미지 Pull {
-  shape: rectangle
-  style.fill: "#22c55e"
-  style.font-color: "#fff"
+  icon: https://icon.icepanel.io/Technology/svg/Docker.svg
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+  style.border-radius: 8
 }
 migrate: Prisma 마이그레이션 {
-  shape: rectangle
-  style.fill: "#f59e0b"
-  style.font-color: "#fff"
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
+  style.border-radius: 8
 }
 rolling: 롤링 업데이트 {
-  shape: rectangle
-  style.fill: "#22c55e"
-  style.font-color: "#fff"
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+  style.border-radius: 8
 }
 health: 헬스체크 {
-  shape: rectangle
-  style.fill: "#22c55e"
-  style.font-color: "#fff"
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+  style.border-radius: 8
 }
 완료: 완료 {
   shape: oval
-  style.fill: "#22c55e"
-  style.font-color: "#fff"
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
 }
 
 중단: 배포 중단 {
-  shape: rectangle
-  style.fill: "#ef4444"
-  style.font-color: "#fff"
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+  style.border-radius: 8
 }
 롤백: 자동 롤백 {
-  shape: rectangle
-  style.fill: "#ef4444"
-  style.font-color: "#fff"
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+  style.border-radius: 8
 }
 
 시작 -> 검사
-검사 -> 환경변수
-환경변수 -> 로그인
+검사 -> 환경변수 {
+  style.animated: true
+}
+환경변수 -> 로그인 {
+  style.animated: true
+}
 로그인 -> 백업
 백업 -> 정리
 정리 -> pull
-pull -> migrate
-migrate -> rolling
-rolling -> health
-health -> 완료
+pull -> migrate {
+  style.animated: true
+}
+migrate -> rolling {
+  style.animated: true
+}
+rolling -> health {
+  style.animated: true
+}
+health -> 완료 {
+  style.stroke: "#22c55e"
+  style.stroke-width: 2
+}
 
 검사 -> 중단: 실패 {
   style.stroke: "#ef4444"
