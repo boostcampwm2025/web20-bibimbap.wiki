@@ -1,117 +1,71 @@
-vars: {
-  d2-config: {
-    layout-engine: elk
-  }
+direction: right
+
+title: {
+  label: CI/CD Pipeline
+  near: top-center
+  shape: text
+  style.font-size: 32
+  style.bold: true
 }
 
-grid-rows: 1
-grid-columns: 4
+# Developer
+local: "Local" {
+  shape: oval
+  style.fill: "#f5f5f5"
+  style.stroke: "#71717a"
+}
 
-CI: CI (PR → develop) {
-  style.fill: "#e4effe"
+# GitHub
+github: "GitHub" {
+  icon: https://icon.icepanel.io/Technology/svg/GitHub.svg
+
+  develop: "develop" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+  main: "main" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+
+  develop -> main: merge
+}
+
+# CI Jobs
+ci: "CI" {
+  style.fill: "#dbeafe"
   style.stroke: "#3490ff"
-  style.border-radius: 12
-  style.shadow: true
 
-  pr: PR 생성 {
-    icon: https://icon.icepanel.io/Technology/svg/GitHub.svg
-    style.fill: "#f5f5f5"
-    style.stroke: "#71717a"
-    style.border-radius: 8
-  }
-  lint: Lint & Test {
-    style.fill: "#dbeafe"
-    style.stroke: "#3490ff"
-    style.border-radius: 8
-  }
-  build: Docker Build {
-    icon: https://icon.icepanel.io/Technology/svg/Docker.svg
-    style.fill: "#dbeafe"
-    style.stroke: "#3490ff"
-    style.border-radius: 8
-  }
+  lint: "lint-and-test"
+  build: "build-docker"
+  gate: "ci-success" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
 
-  pr -> lint -> build
+  lint -> gate
+  build -> gate
 }
 
-CD: CD (push → main) {
+# CD Jobs
+cd: "CD" {
   style.fill: "#dcfce7"
   style.stroke: "#22c55e"
-  style.border-radius: 12
-  style.shadow: true
 
-  merge: main 머지 {
-    icon: https://icon.icepanel.io/Technology/svg/GitHub.svg
-    style.fill: "#f5f5f5"
-    style.stroke: "#71717a"
-    style.border-radius: 8
-  }
-  push: Build & Push {
-    icon: https://icon.icepanel.io/Technology/svg/Docker.svg
-    style.fill: "#dcfce7"
-    style.stroke: "#22c55e"
-    style.border-radius: 8
-  }
-  deploy: Deploy {
-    style.fill: "#dcfce7"
-    style.stroke: "#22c55e"
-    style.border-radius: 8
-  }
+  push: "push to Registry"
+  deploy: "deploy.sh"
+  mon: "monitoring"
 
-  merge -> push -> deploy
+  push -> deploy -> mon
 }
 
-Mon: 모니터링 {
-  style.fill: "#fce7f3"
-  style.stroke: "#ec4899"
-  style.border-radius: 12
-  style.shadow: true
-
-  grafana: Grafana {
-    icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
-    style.fill: "#fce7f3"
-    style.stroke: "#ec4899"
-    style.border-radius: 8
-  }
-  check: 상태 확인 {
-    shape: diamond
-    style.fill: "#fef3c7"
-    style.stroke: "#f59e0b"
-  }
-
-  grafana -> check
+# Server
+server: "Production" {
+  style.fill: "#f0f4fa"
+  style.stroke: "#3490ff"
 }
 
-Rollback: 롤백 {
+# Rollback
+rollback: "rollback.sh" {
   style.fill: "#fee2e2"
   style.stroke: "#ef4444"
-  style.border-radius: 12
-  style.shadow: true
-
-  rollback: 자동 롤백 {
-    style.fill: "#fee2e2"
-    style.stroke: "#ef4444"
-    style.border-radius: 8
-  }
-  fix: 수정 후 재배포 {
-    style.fill: "#dbeafe"
-    style.stroke: "#3490ff"
-    style.border-radius: 8
-  }
-
-  rollback -> fix
 }
 
-CI -> CD: main 머지 {
-  style.stroke: "#f59e0b"
-  style.stroke-width: 2
-  style.animated: true
-}
-CD -> Mon {
-  style.stroke: "#22c55e"
-  style.animated: true
-}
-Mon -> Rollback: 실패 시 {
-  style.stroke: "#ef4444"
-  style.stroke-dash: 3
-}
+# Flow
+local -> github.develop: push
+github.develop -> ci: PR
+ci.gate -> github.main: approved
+github.main -> cd: trigger
+cd.deploy -> server
+cd.deploy -> rollback: fail { style.stroke-dash: 3; style.stroke: "#ef4444" }

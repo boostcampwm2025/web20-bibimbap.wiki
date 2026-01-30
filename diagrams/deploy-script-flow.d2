@@ -1,113 +1,19 @@
-vars: {
-  d2-config: {
-    layout-engine: elk
-  }
-}
+direction: down
 
-grid-rows: 1
-grid-columns: 4
+*.style.font-size: 24
+*.style.font-color: "#000"
 
-준비: 1. 준비 {
-  style.fill: "#e4effe"
-  style.stroke: "#3490ff"
-  style.border-radius: 12
-  style.shadow: true
+start: "deploy.sh prod" { shape: oval; style.fill: "#f5f5f5"; style.stroke: "#71717a" }
 
-  시작: 시작 {
-    shape: oval
-    style.fill: "#f5f5f5"
-    style.stroke: "#71717a"
-  }
-  검사: 배포 전 검사 {
-    style.fill: "#dbeafe"
-    style.stroke: "#3490ff"
-    style.border-radius: 8
-  }
-  로그인: Registry 로그인 {
-    icon: https://icon.icepanel.io/Technology/svg/Docker.svg
-    style.fill: "#dbeafe"
-    style.stroke: "#3490ff"
-    style.border-radius: 8
-  }
+pre: "Pre-checks · Registry 로그인" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+backup: "현재 상태 백업 · Docker prune" { style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
+pull: "이미지 Pull · Prisma migrate" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+rolling: "Rolling Update\nRedis → Backend → Frontend → Nginx" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+health: "Health Check" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
 
-  시작 -> 검사 -> 로그인
-}
+done: "✓ 완료" { shape: oval; style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+fail: "rollback.sh" { shape: oval; style.fill: "#fee2e2"; style.stroke: "#ef4444" }
 
-설정: 2. 설정 {
-  style.fill: "#e0e7ff"
-  style.stroke: "#6366f1"
-  style.border-radius: 12
-  style.shadow: true
-
-  백업: 컨테이너 백업 {
-    style.fill: "#e0e7ff"
-    style.stroke: "#6366f1"
-    style.border-radius: 8
-  }
-  pull: 이미지 Pull {
-    icon: https://icon.icepanel.io/Technology/svg/Docker.svg
-    style.fill: "#dcfce7"
-    style.stroke: "#22c55e"
-    style.border-radius: 8
-  }
-
-  백업 -> pull
-}
-
-배포: 3. 배포 {
-  style.fill: "#dcfce7"
-  style.stroke: "#22c55e"
-  style.border-radius: 12
-  style.shadow: true
-
-  migrate: Prisma 마이그레이션 {
-    style.fill: "#fef3c7"
-    style.stroke: "#f59e0b"
-    style.border-radius: 8
-  }
-  rolling: 롤링 업데이트 {
-    style.fill: "#dcfce7"
-    style.stroke: "#22c55e"
-    style.border-radius: 8
-  }
-  완료: 완료 {
-    shape: oval
-    style.fill: "#dcfce7"
-    style.stroke: "#22c55e"
-  }
-
-  migrate -> rolling -> 완료
-}
-
-실패: 4. 실패 처리 {
-  style.fill: "#fee2e2"
-  style.stroke: "#ef4444"
-  style.border-radius: 12
-  style.shadow: true
-
-  중단: 배포 중단 {
-    style.fill: "#fee2e2"
-    style.stroke: "#ef4444"
-    style.border-radius: 8
-  }
-  롤백: 자동 롤백 {
-    style.fill: "#fee2e2"
-    style.stroke: "#ef4444"
-    style.border-radius: 8
-  }
-
-  중단 -> 롤백
-}
-
-준비 -> 설정 {
-  style.stroke: "#3490ff"
-  style.animated: true
-}
-설정 -> 배포 {
-  style.stroke: "#22c55e"
-  style.animated: true
-}
-배포 -> 실패: 실패 시 {
-  style.stroke: "#ef4444"
-  style.stroke-dash: 3
-}
+start -> pre -> backup -> pull -> rolling -> health
+health -> done: 성공
+health -> fail: 실패 { style.stroke-dash: 3 }

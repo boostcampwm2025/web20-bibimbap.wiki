@@ -1,91 +1,42 @@
-vars: {
-  d2-config: {
-    layout-engine: elk
-  }
-}
+...@icons.d2
 
-grid-rows: 2
-grid-columns: 2
+direction: down
 
-Web: 웹 서비스 {
-  style.fill: "#dcfce7"
-  style.stroke: "#22c55e"
-  style.border-radius: 12
-  style.shadow: true
+*.style.font-size: 24
+*.style.bold: true
+*.style.font-color: "#000"
 
-  nginx: nginx\n:80, :443 {
-    icon: https://icon.icepanel.io/Technology/svg/NGINX.svg
-    style.fill: "#dcfce7"
-    style.stroke: "#22c55e"
-    style.border-radius: 8
-  }
-  backend: backend\n:3001 {
-    icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
-    style.fill: "#dcfce7"
-    style.stroke: "#22c55e"
-    style.border-radius: 8
-  }
-  frontend: frontend\n:8080 {
-    icon: https://icon.icepanel.io/Technology/svg/React.svg
-    style.fill: "#e0e7ff"
-    style.stroke: "#6366f1"
-    style.border-radius: 8
-  }
+Docker: "bookstcamp-network" {
+  style.fill: "#f0f4fa"
+  style.stroke: "#3490ff"
+
+  nginx.class: nginx
+  nginx.label: "nginx:alpine\n:80/:443 → host"
+
+  backend.class: nodejs
+  backend.label: "backend\n:3001"
+
+  frontend.class: react
+  frontend.label: "frontend\n:8080"
+
+  redis.class: redis
+  redis.label: "redis:alpine\n:6379"
+
+  node-exp: "node-exporter :9100" { style.fill: "#fce7f3"; style.stroke: "#ec4899" }
+  redis-exp: "redis-exporter :9121" { style.fill: "#fce7f3"; style.stroke: "#ec4899" }
 
   nginx -> backend: /api/*
   nginx -> frontend: /*
+  backend -> redis: queue/cache { style.stroke: "#ef4444" }
+  redis-exp -> redis: metrics { style.stroke: "#ec4899"; style.stroke-dash: 3 }
 }
 
-Data: 데이터 서비스 {
-  style.fill: "#fee2e2"
-  style.stroke: "#ef4444"
-  style.border-radius: 12
-  style.shadow: true
+external: "bookstcamp-db (외부)" {
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
 
-  redis: redis\n:6379 {
-    icon: https://icon.icepanel.io/Technology/svg/Redis.svg
-    shape: cylinder
-    style.fill: "#fee2e2"
-    style.stroke: "#ef4444"
-  }
+  postgres.class: postgres
+  postgres.label: "PostgreSQL\n:5432"
 }
 
-Exporter: Exporters {
-  style.fill: "#f5f5f5"
-  style.stroke: "#71717a"
-  style.border-radius: 12
-  style.shadow: true
-
-  node_exp: node-exporter\n:9100 {
-    style.fill: "#f5f5f5"
-    style.stroke: "#71717a"
-    style.border-radius: 8
-  }
-  redis_exp: redis-exporter\n:9121 {
-    style.fill: "#f5f5f5"
-    style.stroke: "#71717a"
-    style.border-radius: 8
-  }
-}
-
-Network: Docker Network {
-  style.fill: "#f0f4fa"
-  style.stroke: "#3490ff"
-  style.border-radius: 12
-  style.shadow: true
-
-  net: bookstcamp-production-network {
-    style.fill: "#dbeafe"
-    style.stroke: "#3490ff"
-    style.border-radius: 8
-  }
-}
-
-Web -> Data {
-  style.stroke: "#22c55e"
-  style.animated: true
-}
-Exporter -> Data: 메트릭 {
-  style.stroke: "#71717a"
-  style.stroke-dash: 5
-}
+Docker.backend -> external.postgres: DATABASE_URL { style.stroke: "#f59e0b" }
