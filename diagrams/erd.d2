@@ -1,0 +1,147 @@
+direction: right
+
+*.style.font-size: 48
+*.style.bold: true
+
+User: {
+  shape: sql_table
+  id: uuid {constraint: primary_key}
+  username: string {constraint: unique}
+  name: string
+  avatarUrl: string
+  role: Role
+  createdAt: datetime
+  updatedAt: datetime
+}
+
+AuthAccount: {
+  shape: sql_table
+  id: uuid {constraint: primary_key}
+  provider: AuthProvider
+  providerId: string
+  passwordHash: string
+  userId: uuid {constraint: foreign_key}
+}
+
+Organization: {
+  shape: sql_table
+  id: uuid {constraint: primary_key}
+  name: string
+  slackBotToken: string
+  slackWorkspaceId: string
+  createdAt: datetime
+  updatedAt: datetime
+}
+
+CamperOrganization: {
+  shape: sql_table
+  id: uuid {constraint: primary_key}
+  userId: uuid {constraint: foreign_key}
+  organizationId: uuid {constraint: foreign_key}
+  camperId: string
+  slackMemberId: string
+  groupNumber: int
+  createdAt: datetime
+  updatedAt: datetime
+}
+
+CamperPreRegistration: {
+  shape: sql_table
+  id: uuid {constraint: primary_key}
+  claimedUserId: uuid {constraint: foreign_key}
+  organizationId: uuid {constraint: foreign_key}
+  camperId: string
+  username: string
+  name: string
+  track: Track
+  groupNumber: int
+  status: PreRegStatus
+  createdAt: datetime
+  updatedAt: datetime
+}
+
+Event: {
+  shape: sql_table
+  id: int {constraint: primary_key}
+  title: string
+  description: string
+  track: Track
+  applicationUnit: ApplicationUnit
+  slotSchema: json
+  creatorId: uuid {constraint: foreign_key}
+  organizationId: uuid {constraint: foreign_key}
+  startTime: datetime
+  endTime: datetime
+  createdAt: datetime
+  updatedAt: datetime
+}
+
+EventSlot: {
+  shape: sql_table
+  id: int {constraint: primary_key}
+  eventId: int {constraint: foreign_key}
+  maxCapacity: int
+  currentCount: int
+  extraInfo: json
+  version: int
+}
+
+Reservation: {
+  shape: sql_table
+  id: int {constraint: primary_key}
+  userId: uuid {constraint: foreign_key}
+  slotId: int {constraint: foreign_key}
+  groupNumber: int
+  status: ReservationStatus
+  reservedAt: datetime
+}
+
+Template: {
+  shape: sql_table
+  id: int {constraint: primary_key}
+  title: string
+  description: string
+  slotSchema: json
+  createdAt: datetime
+  updatedAt: datetime
+}
+
+EventNotification: {
+  shape: sql_table
+  id: int {constraint: primary_key}
+  userId: uuid {constraint: foreign_key}
+  eventId: int {constraint: foreign_key}
+  scheduledMessageId: string
+  notificationTime: int
+  createdAt: datetime
+  updatedAt: datetime
+}
+
+AdminInvitation: {
+  shape: sql_table
+  id: uuid {constraint: primary_key}
+  githubUsername: string
+  status: AdminInviteStatus
+  invitedById: uuid {constraint: foreign_key}
+  invitedAt: datetime
+  acceptedAt: datetime
+  acceptedUserId: uuid {constraint: foreign_key}
+  userId: uuid {constraint: foreign_key}
+}
+
+# Relationships
+AuthAccount.userId -> User.id
+CamperOrganization.userId -> User.id
+CamperOrganization.organizationId -> Organization.id
+CamperPreRegistration.claimedUserId -> User.id
+CamperPreRegistration.organizationId -> Organization.id
+Event.creatorId -> User.id
+Event.organizationId -> Organization.id
+EventSlot.eventId -> Event.id
+Reservation.userId -> User.id
+Reservation.slotId -> EventSlot.id
+EventNotification.userId -> User.id
+EventNotification.eventId -> Event.id
+AdminInvitation.invitedById -> User.id
+AdminInvitation.acceptedUserId -> User.id
+AdminInvitation.userId -> User.id

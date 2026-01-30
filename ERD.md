@@ -136,6 +136,13 @@ erDiagram
     }
 ```
 
+<br>
+
+<p align="center">
+  <img src="./diagrams/erd.svg" width="100%">
+</p>
+
+---
 
 ## 설계 의도 및 주요 관계
 
