@@ -15,17 +15,17 @@
 ## Docker Containers
 
 <p align="center">
-  <img src="./diagrams/infra-containers.svg" height="700">
+  <img src="./diagrams/infra-containers.svg" height="600">
 </p>
 
 ## Deployment Flow
 
 <p align="center">
-  <img src="./diagrams/deploy-script-flow.svg" height="700">
+  <img src="./diagrams/deploy-script-flow.svg" height="600">
 </p>
 
 ## Rollback Flow
 
 <p align="center">
-  <img src="./diagrams/rollback-overview.svg" height="700">
+  <img src="./diagrams/rollback-overview.svg" height="600">
 </p>

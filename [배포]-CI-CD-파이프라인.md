@@ -50,7 +50,7 @@ on:
 
 
 <p align="center">
-  <img src="./diagrams/cicd-ci-jobs.svg" height="700">
+  <img src="./diagrams/cicd-ci-jobs.svg" height="600">
 </p>
 
 
@@ -139,7 +139,7 @@ concurrency:
 
 
 <p align="center">
-  <img src="./diagrams/cicd-deploy-sequence.svg" height="700">
+  <img src="./diagrams/cicd-deploy-sequence.svg" height="600">
 </p>
 
 
@@ -180,7 +180,7 @@ rollback:
 
 
 <p align="center">
-  <img src="./diagrams/cicd-rollback-sequence.svg" height="700">
+  <img src="./diagrams/cicd-rollback-sequence.svg" height="600">
 </p>
 
 
