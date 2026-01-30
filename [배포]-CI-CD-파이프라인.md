@@ -20,7 +20,7 @@
 ## 파이프라인 개요
 
 <p align="center">
-  <img src="./diagrams/cicd-overview.svg" width="445">
+  <img src="./diagrams/cicd-overview.svg" width="800">
 </p>
 
 | 단계 | 트리거 | 목적 |
