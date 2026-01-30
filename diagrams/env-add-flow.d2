@@ -1,0 +1,52 @@
+direction: down
+
+*.style.font-size: 28
+*.style.bold: true
+*.style.font-color: "#000"
+
+start: "환경변수 필요" {
+  shape: oval
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+}
+
+add: ".env 파일에 추가" {
+  shape: step
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+}
+
+encrypt: "dotenvx encrypt" {
+  shape: step
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+}
+
+commit: "Git commit & push" {
+  shape: step
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
+}
+
+decision: "GitHub Secret\n필요?" {
+  shape: diamond
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
+}
+
+secret: "GitHub Secret 추가" {
+  shape: step
+  style.fill: "#fce7f3"
+  style.stroke: "#ec4899"
+}
+
+deploy: "배포" {
+  shape: oval
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+}
+
+start -> add -> encrypt -> commit -> decision
+decision -> secret: 예
+decision -> deploy: 아니오
+secret -> deploy

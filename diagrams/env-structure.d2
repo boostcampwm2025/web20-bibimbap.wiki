@@ -1,0 +1,75 @@
+direction: down
+
+*.style.font-size: 28
+*.style.bold: true
+*.style.font-color: "#000"
+
+local: "로컬 개발" {
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+
+  env-dev: ".env.development\n(암호화)" {
+    shape: document
+    style.fill: "#e0f2fe"
+    style.stroke: "#3490ff"
+  }
+  decrypt: "dotenvx decrypt" {
+    shape: step
+    style.fill: "#dbeafe"
+    style.stroke: "#3490ff"
+  }
+  load: "환경변수 로드" {
+    shape: hexagon
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+  }
+
+  env-dev -> decrypt -> load
+}
+
+ci: "GitHub Actions" {
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
+
+  secrets: "GitHub Secrets" {
+    shape: document
+    style.fill: "#fef9c3"
+    style.stroke: "#f59e0b"
+  }
+  key: "DOTENVX_PRIVATE_KEY" {
+    shape: document
+    style.fill: "#fef9c3"
+    style.stroke: "#f59e0b"
+  }
+  script: "배포 스크립트" {
+    shape: step
+    style.fill: "#fef3c7"
+    style.stroke: "#f59e0b"
+  }
+
+  secrets -> script
+  key -> script
+}
+
+prod: "프로덕션" {
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+
+  env-prod: ".env.production\n(암호화)" {
+    shape: document
+    style.fill: "#d1fae5"
+    style.stroke: "#22c55e"
+  }
+  decrypt-prod: "dotenvx decrypt" {
+    shape: step
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+  }
+  container: "컨테이너 환경변수" {
+    shape: hexagon
+    style.fill: "#bbf7d0"
+    style.stroke: "#22c55e"
+  }
+
+  env-prod -> decrypt-prod -> container
+}
