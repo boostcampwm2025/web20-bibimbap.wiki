@@ -134,7 +134,7 @@ concurrency:
 ### deploy Job
 
 <p align="center">
-  <img src="diagrams/cicd-deploy-sequence.svg" alt="Deploy 시퀀스" width="600">
+  <img src="diagrams/cicd-deploy-sequence.svg" alt="Deploy 시퀀스" width="800">
 </p>
 
 **전송되는 파일:**
@@ -173,7 +173,7 @@ rollback:
 ### 롤백 프로세스
 
 <p align="center">
-  <img src="diagrams/cicd-rollback-sequence.svg" alt="Rollback 시퀀스" width="600">
+  <img src="diagrams/cicd-rollback-sequence.svg" alt="Rollback 시퀀스" width="800">
 </p>
 
 ### 롤백 후 조치
