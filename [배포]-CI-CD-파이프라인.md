@@ -180,7 +180,7 @@ rollback:
 
 
 <p align="center">
-  <img src="./diagrams/cicd-rollback-sequence.svg" height="600">
+  <img src="./diagrams/cicd-rollback-sequence.svg" height="400">
 </p>
 
 
