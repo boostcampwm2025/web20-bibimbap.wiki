@@ -5,7 +5,7 @@ direction: right
 
 vars: {
   blue: "#3490ff"
-  orange: "#f59e0b"
+  postgres-blue: "#336791"
   pink: "#ec4899"
   gray: "#71717a"
 }
@@ -50,8 +50,8 @@ vpc: "VPC (10.0.0.0/16)" {
 
   db: "bookstcamp-db\n10.0.0.7\n(내부 전용)" {
     icon: https://icon.icepanel.io/Technology/svg/PostgresSQL.svg
-    style.fill: "#fef3c7"
-    style.stroke: ${orange}
+    style.fill: "#dbeafe"
+    style.stroke: ${postgres-blue}
     style.stroke-width: 2
     style.3d: true
     label.near: bottom-center
@@ -75,7 +75,7 @@ vpc: "VPC (10.0.0.0/16)" {
   # ──────────────────────────────────────────────────────────────
 
   app -> db: "PostgreSQL\n:5432" {
-    style.stroke: ${orange}
+    style.stroke: ${postgres-blue}
   }
 
   db -> mon: "" {
