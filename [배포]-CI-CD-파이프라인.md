@@ -27,6 +27,8 @@ on:
     branches: [develop]
 ```
 
+- 동일 브랜치에서 새 푸시 시 이전 워크플로우 자동 취소
+
 ### Job 구성
 
 <p align="center">
@@ -36,7 +38,7 @@ on:
 | Job | 설명 |
 |-----|------|
 | **lint-and-test** | ESLint, TypeScript 체크, 테스트 (Backend/Frontend 병렬) |
-| **build-docker-images** | Docker 이미지 빌드 검증 |
+| **build-docker-images** | Docker 이미지 빌드 검증 (lint-and-test와 병렬) |
 | **ci-success** | 모든 Job 완료 게이트 (PR 머지 조건) |
 
 <br>
@@ -54,6 +56,17 @@ on:
   workflow_dispatch:  # 수동 실행
 ```
 
+### 동시성 제어
+
+```yaml
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+```
+
+- 프로덕션 배포는 **한 번에 하나씩만** 실행
+- 진행 중인 배포가 있으면 새 배포는 대기
+
 ### Job 구성
 
 <p align="center">
@@ -66,6 +79,15 @@ on:
 | **deploy** | SSH로 서버 배포 |
 | **deploy-monitoring** | 모니터링 서버 배포 |
 | **rollback** | 배포 실패 시 자동 롤백 |
+
+### 전송 파일
+
+| 파일/폴더 | 용도 |
+|-----------|------|
+| `scripts/` | 배포 스크립트 |
+| `nginx/` | Nginx 설정 |
+| `docker-compose.yml` | 컨테이너 구성 |
+| `.env.production` | 암호화된 환경변수 |
 
 ### 이미지 태그
 
@@ -89,9 +111,16 @@ on:
 
 | Secret | 용도 |
 |--------|------|
-| `NCP_REGISTRY_*` | Container Registry 인증 |
-| `DOTENVX_PRIVATE_KEY_PRODUCTION` | 환경변수 복호화 |
-| `PRODUCTION_SERVER_*` | App 서버 SSH |
-| `MONITORING_SERVER_*` | 모니터링 서버 SSH |
-| `GRAFANA_ADMIN_*` | Grafana 인증 |
+| `NCP_REGISTRY_URL` | Container Registry URL |
+| `NCP_REGISTRY_USERNAME` | Registry 사용자명 |
+| `NCP_REGISTRY_PASSWORD` | Registry 비밀번호 |
+| `DOTENVX_PRIVATE_KEY_PRODUCTION` | 환경변수 복호화 키 |
+| `PRODUCTION_SERVER_HOST` | App 서버 호스트 |
+| `PRODUCTION_SERVER_USER` | App 서버 사용자 |
+| `PRODUCTION_SSH_PRIVATE_KEY` | App 서버 SSH 키 |
+| `MONITORING_SERVER_HOST` | 모니터링 서버 호스트 |
+| `MONITORING_SERVER_USER` | 모니터링 서버 사용자 |
+| `MONITORING_SSH_PRIVATE_KEY` | 모니터링 서버 SSH 키 |
+| `GRAFANA_ADMIN_USER` | Grafana 관리자 ID |
+| `GRAFANA_ADMIN_PASSWORD` | Grafana 관리자 비밀번호 |
 
