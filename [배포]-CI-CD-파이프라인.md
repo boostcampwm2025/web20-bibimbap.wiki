@@ -19,7 +19,7 @@
 
 ## 파이프라인 개요
 
-<img src="diagrams/cicd-overview.svg" width="900">
+![CI/CD 개요](diagrams/cicd-overview.svg)
 
 | 단계 | 트리거 | 목적 |
 |------|--------|------|
