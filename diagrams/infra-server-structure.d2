@@ -37,8 +37,11 @@ VPC: "VPC (10.0.0.0/16)" {
     frontend.class: react
     frontend.label: "Frontend\n:8080"
 
-    redis.class: redis
-    redis.label: "Redis\n:6379"
+    redis: "Redis\n:6379" {
+      shape: queue
+      style.fill: "#fee2e2"
+      style.stroke: "#ef4444"
+    }
 
     nginx -> backend: /api/*
     nginx -> frontend: /*
@@ -49,8 +52,11 @@ VPC: "VPC (10.0.0.0/16)" {
     style.fill: "#fef3c7"
     style.stroke: "#f59e0b"
 
-    postgres.class: postgres
-    postgres.label: "PostgreSQL\n:5432"
+    postgres: "PostgreSQL\n:5432" {
+      shape: cylinder
+      style.fill: "#fef3c7"
+      style.stroke: "#f59e0b"
+    }
   }
 
   MON: "bookstcamp-monitoring" {

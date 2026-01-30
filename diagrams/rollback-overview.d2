@@ -4,14 +4,46 @@ direction: down
 *.style.bold: true
 *.style.font-color: "#000"
 
-start: "rollback.sh prod" { shape: oval; style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+start: "rollback.sh prod" {
+  shape: oval
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+}
 
-find: "백업 찾기 (backups/*.txt)" { style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
-env: "환경변수 로드 (.deploy.env)" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
-down: "docker compose down" { style.fill: "#fee2e2"; style.stroke: "#ef4444" }
-up: "docker compose up -d" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
-verify: "상태 확인 · 10초 대기" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+find: "백업 찾기 (backups/*.txt)" {
+  shape: document
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
+}
 
-done: "✓ 롤백 완료" { shape: oval; style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+env: "환경변수 로드 (.deploy.env)" {
+  shape: document
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+}
+
+down: "docker compose down" {
+  shape: step
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+}
+
+up: "docker compose up -d" {
+  shape: step
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+}
+
+verify: "상태 확인 · 10초 대기" {
+  shape: hexagon
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+}
+
+done: "✓ 롤백 완료" {
+  shape: oval
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+}
 
 start -> find -> env -> down -> up -> verify -> done

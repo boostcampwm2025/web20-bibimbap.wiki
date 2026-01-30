@@ -4,15 +4,35 @@ direction: right
 *.style.bold: true
 *.style.font-color: "#000"
 
-prometheus: "Prometheus\n:9090" { style.fill: "#fce7f3"; style.stroke: "#ec4899" }
+prometheus: "Prometheus\n:9090" {
+  shape: cylinder
+  style.fill: "#fce7f3"
+  style.stroke: "#ec4899"
+}
 
-grafana: "Grafana\n:3000" { style.fill: "#fce7f3"; style.stroke: "#ec4899" }
+grafana: "Grafana\n:3000" {
+  shape: page
+  style.fill: "#fce7f3"
+  style.stroke: "#ec4899"
+}
 
-node-exp: "Node Exporter\n:9100" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+node-exp: "Node Exporter\n:9100" {
+  shape: hexagon
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+}
 
-redis-exp: "Redis Exporter\n:9121" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+redis-exp: "Redis Exporter\n:9121" {
+  shape: hexagon
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+}
 
-backend: "Backend\n/api/metrics" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+backend: "Backend\n/api/metrics" {
+  shape: hexagon
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+}
 
 prometheus -> node-exp: scrape { style.stroke-dash: 3 }
 prometheus -> redis-exp: scrape { style.stroke-dash: 3 }

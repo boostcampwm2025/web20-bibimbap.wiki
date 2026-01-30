@@ -4,15 +4,35 @@ direction: down
 *.style.bold: true
 *.style.font-color: "#000"
 
-start: "배포 필요" { shape: oval; style.fill: "#f5f5f5"; style.stroke: "#71717a" }
+start: "배포 필요" {
+  shape: oval
+  style.fill: "#f5f5f5"
+  style.stroke: "#71717a"
+}
 
-question: "상황?" { shape: diamond; style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
+question: "상황?" {
+  shape: diamond
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
+}
 
-auto: "자동 배포 (권장)\nmain 브랜치 머지" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+auto: "자동 배포 (권장)\nmain 브랜치 머지" {
+  shape: step
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+}
 
-manual-gh: "수동 배포 (GitHub)\nworkflow_dispatch" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+manual-gh: "수동 배포 (GitHub)\nworkflow_dispatch" {
+  shape: step
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+}
 
-manual-ssh: "수동 배포 (서버)\nSSH + deploy.sh" { style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+manual-ssh: "수동 배포 (서버)\nSSH + deploy.sh" {
+  shape: step
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+}
 
 start -> question
 question -> auto: 일반

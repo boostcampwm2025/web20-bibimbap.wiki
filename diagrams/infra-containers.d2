@@ -19,11 +19,23 @@ Docker: "bookstcamp-network" {
   frontend.class: react
   frontend.label: "frontend\n:8080"
 
-  redis.class: redis
-  redis.label: "redis:alpine\n:6379"
+  redis: "redis:alpine\n:6379" {
+    shape: queue
+    style.fill: "#fee2e2"
+    style.stroke: "#ef4444"
+  }
 
-  node-exp: "node-exporter :9100" { style.fill: "#fce7f3"; style.stroke: "#ec4899" }
-  redis-exp: "redis-exporter :9121" { style.fill: "#fce7f3"; style.stroke: "#ec4899" }
+  node-exp: "node-exporter\n:9100" {
+    shape: hexagon
+    style.fill: "#fce7f3"
+    style.stroke: "#ec4899"
+  }
+
+  redis-exp: "redis-exporter\n:9121" {
+    shape: hexagon
+    style.fill: "#fce7f3"
+    style.stroke: "#ec4899"
+  }
 
   nginx -> backend: /api/*
   nginx -> frontend: /*
@@ -35,8 +47,11 @@ external: "bookstcamp-db (외부)" {
   style.fill: "#fef3c7"
   style.stroke: "#f59e0b"
 
-  postgres.class: postgres
-  postgres.label: "PostgreSQL\n:5432"
+  postgres: "PostgreSQL\n:5432" {
+    shape: cylinder
+    style.fill: "#fef3c7"
+    style.stroke: "#f59e0b"
+  }
 }
 
 Docker.backend -> external.postgres: DATABASE_URL { style.stroke: "#f59e0b" }

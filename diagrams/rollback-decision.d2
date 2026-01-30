@@ -4,17 +4,41 @@ direction: down
 *.style.bold: true
 *.style.font-color: "#000"
 
-start: "문제 발생" { shape: oval; style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
+start: "문제 발생" {
+  shape: oval
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
+}
 
-q1: "서비스 중단?" { shape: diamond; style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+q1: "서비스 중단?" {
+  shape: diamond
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+}
 
-q2: "핵심 기능 불가?" { shape: diamond; style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
+q2: "핵심 기능 불가?" {
+  shape: diamond
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
+}
 
-rollback: "즉시 롤백" { style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+rollback: "즉시 롤백" {
+  shape: hexagon
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+}
 
-hotfix: "핫픽스 배포" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+hotfix: "핫픽스 배포" {
+  shape: step
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+}
 
-monitor: "모니터링 후 판단" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+monitor: "모니터링 후 판단" {
+  shape: step
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+}
 
 start -> q1
 q1 -> rollback: 예

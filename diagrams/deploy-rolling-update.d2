@@ -4,10 +4,34 @@ direction: right
 *.style.bold: true
 *.style.font-color: "#000"
 
-step1: "1. Redis" { style.fill: "#fee2e2"; style.stroke: "#ef4444" }
-step2: "2. Backend" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
-step3: "3. Frontend" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
-step4: "4. Nginx" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
-done: "✓" { shape: oval; style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+step1: "1. Redis" {
+  shape: queue
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+}
+
+step2: "2. Backend" {
+  shape: hexagon
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+}
+
+step3: "3. Frontend" {
+  shape: hexagon
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+}
+
+step4: "4. Nginx" {
+  shape: hexagon
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+}
+
+done: "✓" {
+  shape: oval
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+}
 
 step1 -> step2 -> step3 -> step4 -> done

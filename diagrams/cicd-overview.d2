@@ -12,14 +12,12 @@ title: {
   style.bold: true
 }
 
-# Developer
 local: "Local" {
   shape: oval
   style.fill: "#f5f5f5"
   style.stroke: "#71717a"
 }
 
-# GitHub
 github: "GitHub" {
   icon: https://icon.icepanel.io/Technology/svg/GitHub.svg
 
@@ -29,10 +27,10 @@ github: "GitHub" {
   develop -> main: merge
 }
 
-# CI Jobs
 ci: "CI" {
   style.fill: "#dbeafe"
   style.stroke: "#3490ff"
+  style.3d: true
 
   lint: "lint-and-test"
   build: "build-docker"
@@ -42,10 +40,10 @@ ci: "CI" {
   build -> gate
 }
 
-# CD Jobs
 cd: "CD" {
   style.fill: "#dcfce7"
   style.stroke: "#22c55e"
+  style.3d: true
 
   push: "push to Registry"
   deploy: "deploy.sh"
@@ -54,19 +52,18 @@ cd: "CD" {
   push -> deploy -> mon
 }
 
-# Server
 server: "Production" {
+  shape: hexagon
   style.fill: "#f0f4fa"
   style.stroke: "#3490ff"
 }
 
-# Rollback
 rollback: "rollback.sh" {
+  shape: hexagon
   style.fill: "#fee2e2"
   style.stroke: "#ef4444"
 }
 
-# Flow
 local -> github.develop: push
 github.develop -> ci: PR
 ci.gate -> github.main: approved

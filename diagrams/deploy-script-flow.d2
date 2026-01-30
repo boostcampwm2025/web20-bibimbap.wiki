@@ -4,16 +4,53 @@ direction: down
 *.style.bold: true
 *.style.font-color: "#000"
 
-start: "deploy.sh prod" { shape: oval; style.fill: "#f5f5f5"; style.stroke: "#71717a" }
+start: "deploy.sh prod" {
+  shape: oval
+  style.fill: "#f5f5f5"
+  style.stroke: "#71717a"
+}
 
-pre: "Pre-checks · Registry 로그인" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
-backup: "현재 상태 백업 · Docker prune" { style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
-pull: "이미지 Pull · Prisma migrate" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
-rolling: "Rolling Update\nRedis → Backend → Frontend → Nginx" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
-health: "Health Check" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+pre: "Pre-checks · Registry 로그인" {
+  shape: step
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+}
 
-done: "✓ 완료" { shape: oval; style.fill: "#dcfce7"; style.stroke: "#22c55e" }
-fail: "rollback.sh" { shape: oval; style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+backup: "현재 상태 백업 · Docker prune" {
+  shape: document
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
+}
+
+pull: "이미지 Pull · Prisma migrate" {
+  shape: step
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+}
+
+rolling: "Rolling Update\nRedis → Backend → Frontend → Nginx" {
+  shape: step
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+}
+
+health: "Health Check" {
+  shape: hexagon
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+}
+
+done: "✓ 완료" {
+  shape: oval
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+}
+
+fail: "rollback.sh" {
+  shape: hexagon
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+}
 
 start -> pre -> backup -> pull -> rolling -> health
 health -> done: 성공

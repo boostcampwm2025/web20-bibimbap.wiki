@@ -22,23 +22,38 @@ vpc: "VPC (10.0.0.0/16)" {
   style.fill: "#f0f9ff"
   style.stroke: "#0ea5e9"
 
-  public: "Public Subnet\n10.0.0.0/24" {
+  subnet: "Public Subnet (10.0.0.0/24)" {
     style.fill: "#dcfce7"
     style.stroke: "#22c55e"
 
-    app: "App Server\n10.0.0.6" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
-    mon: "Monitoring\n10.0.0.8" { style.fill: "#fce7f3"; style.stroke: "#ec4899" }
+    app: "App Server\n10.0.0.6" {
+      shape: hexagon
+      style.fill: "#dbeafe"
+      style.stroke: "#3490ff"
+    }
+
+    db: "DB Server\n10.0.0.7" {
+      shape: cylinder
+      style.fill: "#fef3c7"
+      style.stroke: "#f59e0b"
+    }
+
+    mon: "Monitoring\n10.0.0.8" {
+      shape: hexagon
+      style.fill: "#fce7f3"
+      style.stroke: "#ec4899"
+    }
   }
-
-  private: "Private Subnet\n10.0.1.0/24" {
-    style.fill: "#fef3c7"
-    style.stroke: "#f59e0b"
-
-    db: "DB Server\n10.0.0.7" { style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
-  }
-
-  public.app -> private.db: TCP 5432
 }
 
-internet -> vpc.public.app: HTTPS 443
-internet -> vpc.public.mon: HTTP 3000 { style.stroke: "#ec4899" }
+acg: "ACG (Access Control)" {
+  shape: document
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+}
+
+internet -> vpc.subnet.app: HTTPS 443
+internet -> vpc.subnet.mon: HTTP 3000 { style.stroke: "#ec4899" }
+vpc.subnet.app -> vpc.subnet.db: TCP 5432 { style.stroke: "#f59e0b" }
+vpc.subnet.mon -> vpc.subnet.app: scrape { style.stroke-dash: 3; style.stroke: "#ec4899" }
+acg -> vpc: 접근 제어 { style.stroke-dash: 3 }

@@ -4,17 +4,41 @@ direction: right
 *.style.bold: true
 *.style.font-color: "#000"
 
-user: "User" { shape: oval; style.fill: "#f5f5f5"; style.stroke: "#71717a" }
+user: "User" {
+  shape: person
+  style.fill: "#f5f5f5"
+  style.stroke: "#71717a"
+}
 
-nginx: "Nginx\n:443" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+nginx: "Nginx\n:443" {
+  shape: hexagon
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+}
 
-backend: "Backend\n:3001" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+backend: "Backend\n:3001" {
+  shape: hexagon
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+}
 
-frontend: "Frontend\n:8080" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+frontend: "Frontend\n:8080" {
+  shape: hexagon
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+}
 
-redis: "Redis\n:6379" { style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+redis: "Redis\n:6379" {
+  shape: queue
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+}
 
-postgres: "PostgreSQL\n:5432" { style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
+postgres: "PostgreSQL\n:5432" {
+  shape: cylinder
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
+}
 
 user -> nginx: HTTPS
 nginx -> backend: "/api/*"
