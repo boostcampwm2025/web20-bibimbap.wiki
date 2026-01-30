@@ -10,33 +10,33 @@ Server: Production Server {
 }
 
 GA -> GA: deploy Job 실패 감지 {
-  style.stroke: "#ef4444"
+  style.stroke: "#71717a"
   style.stroke-width: 2
 }
 GA -> Server: SSH 접속 {
-  style.stroke: "#3490ff"
+  style.stroke: "#71717a"
 }
 GA -> Server: rollback.sh prod 실행 {
-  style.stroke: "#ef4444"
+  style.stroke: "#71717a"
   style.stroke-width: 2
 }
 Server -> Server: 현재 컨테이너 중지 {
-  style.stroke: "#ef4444"
+  style.stroke: "#3490ff"
 }
 Server -> Server: 백업된 이미지로 재시작 {
-  style.stroke: "#22c55e"
+  style.stroke: "#3490ff"
   style.stroke-width: 2
 }
 Server -> Server: 10초 대기 {
-  style.stroke: "#71717a"
+  style.stroke: "#3490ff"
 }
 Server -> Server: 상태 확인 {
   style.stroke: "#3490ff"
 }
 GA <- Server: 롤백 완료 {
-  style.stroke: "#22c55e"
+  style.stroke: "#3490ff"
   style.stroke-dash: 3
 }
 GA -> GA: 실패 알림 및 조치 안내 {
-  style.stroke: "#f59e0b"
+  style.stroke: "#71717a"
 }

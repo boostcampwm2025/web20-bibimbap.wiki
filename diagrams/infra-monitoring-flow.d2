@@ -20,26 +20,26 @@ Grafana: Grafana {
 }
 
 Prometheus -> NodeExporter: GET /metrics (시스템) {
-  style.stroke: "#ec4899"
+  style.stroke: "#f97316"
 }
 Prometheus <- NodeExporter: 메트릭 데이터 {
-  style.stroke: "#ec4899"
+  style.stroke: "#71717a"
   style.stroke-dash: 3
 }
 
 Prometheus -> RedisExporter: GET /metrics (Redis) {
-  style.stroke: "#ef4444"
+  style.stroke: "#f97316"
 }
 Prometheus <- RedisExporter: 메트릭 데이터 {
-  style.stroke: "#ef4444"
+  style.stroke: "#71717a"
   style.stroke-dash: 3
 }
 
 Prometheus -> Backend: GET /api/metrics (앱) {
-  style.stroke: "#3490ff"
+  style.stroke: "#f97316"
 }
 Prometheus <- Backend: 메트릭 데이터 {
-  style.stroke: "#3490ff"
+  style.stroke: "#22c55e"
   style.stroke-dash: 3
 }
 

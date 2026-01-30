@@ -47,14 +47,14 @@ CD.build_be -> CD.deploy {
   style.animated: true
 }
 CD.build_fe -> CD.deploy {
-  style.stroke: "#22c55e"
+  style.stroke: "#6366f1"
   style.animated: true
 }
 CD.deploy -> CD.mon {
-  style.stroke: "#ec4899"
+  style.stroke: "#3490ff"
   style.animated: true
 }
 CD.deploy -> CD.rollback: 실패 {
-  style.stroke: "#ef4444"
+  style.stroke: "#3490ff"
   style.stroke-dash: 3
 }

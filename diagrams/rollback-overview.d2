@@ -52,16 +52,20 @@ direction: down
   style.border-radius: 8
 }
 
-감지 -> 자동가능
+감지 -> 자동가능 {
+  style.stroke: "#ef4444"
+}
 자동가능 -> 자동롤백: 예 {
-  style.stroke: "#22c55e"
+  style.stroke: "#f59e0b"
   style.stroke-width: 2
   style.animated: true
 }
 자동가능 -> 수동필요: 아니오 {
-  style.stroke: "#ef4444"
+  style.stroke: "#f59e0b"
 }
-수동필요 -> 수동실행
+수동필요 -> 수동실행 {
+  style.stroke: "#71717a"
+}
 자동롤백 -> 복원 {
   style.stroke: "#22c55e"
   style.animated: true
@@ -69,8 +73,10 @@ direction: down
 수동실행 -> 복원 {
   style.stroke: "#3490ff"
 }
-복원 -> 분석
+복원 -> 분석 {
+  style.stroke: "#22c55e"
+}
 분석 -> 재배포 {
-  style.stroke: "#3490ff"
+  style.stroke: "#6366f1"
   style.animated: true
 }

@@ -55,17 +55,17 @@ Docker: Docker Network\nbookstcamp-production-network {
 }
 
 Docker.nginx -> Docker.backend: /api/* {
-  style.stroke: "#3490ff"
+  style.stroke: "#22c55e"
   style.stroke-width: 2
   style.animated: true
 }
 Docker.nginx -> Docker.frontend: /* {
-  style.stroke: "#8b5cf6"
+  style.stroke: "#22c55e"
   style.stroke-width: 2
   style.animated: true
 }
 Docker.backend -> Docker.redis {
-  style.stroke: "#ef4444"
+  style.stroke: "#22c55e"
   style.stroke-width: 2
   style.animated: true
 }

@@ -21,35 +21,35 @@ Nginx: Nginx {
 }
 
 Deploy -> Redis: 1. Redis 업데이트 {
-  style.stroke: "#ef4444"
+  style.stroke: "#3490ff"
 }
 Deploy -> Backend: 2. Backend 롤링 업데이트 {
-  style.stroke: "#22c55e"
+  style.stroke: "#3490ff"
   style.stroke-width: 2
 }
 Backend -> Backend: 새 컨테이너 시작 {
   style.stroke: "#22c55e"
 }
 Backend -> Backend: 헬스체크 {
-  style.stroke: "#3490ff"
+  style.stroke: "#22c55e"
 }
 Backend -> Backend: 이전 컨테이너 종료 {
-  style.stroke: "#71717a"
+  style.stroke: "#22c55e"
 }
 Deploy -> Frontend: 3. Frontend 롤링 업데이트 {
-  style.stroke: "#8b5cf6"
+  style.stroke: "#3490ff"
   style.stroke-width: 2
 }
 Frontend -> Frontend: 새 컨테이너 시작 {
-  style.stroke: "#8b5cf6"
+  style.stroke: "#6366f1"
 }
 Frontend -> Frontend: 헬스체크 {
-  style.stroke: "#3490ff"
+  style.stroke: "#6366f1"
 }
 Frontend -> Frontend: 이전 컨테이너 종료 {
-  style.stroke: "#71717a"
+  style.stroke: "#6366f1"
 }
 Deploy -> Nginx: 4. Nginx 리로드 {
-  style.stroke: "#22c55e"
+  style.stroke: "#3490ff"
   style.stroke-width: 2
 }

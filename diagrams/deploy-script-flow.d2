@@ -75,23 +75,36 @@ health: 헬스체크 {
   style.border-radius: 8
 }
 
-시작 -> 검사
+시작 -> 검사 {
+  style.stroke: "#71717a"
+}
 검사 -> 환경변수 {
+  style.stroke: "#3490ff"
   style.animated: true
 }
 환경변수 -> 로그인 {
+  style.stroke: "#3490ff"
   style.animated: true
 }
-로그인 -> 백업
-백업 -> 정리
-정리 -> pull
+로그인 -> 백업 {
+  style.stroke: "#3490ff"
+}
+백업 -> 정리 {
+  style.stroke: "#6366f1"
+}
+정리 -> pull {
+  style.stroke: "#71717a"
+}
 pull -> migrate {
+  style.stroke: "#22c55e"
   style.animated: true
 }
 migrate -> rolling {
+  style.stroke: "#f59e0b"
   style.animated: true
 }
 rolling -> health {
+  style.stroke: "#22c55e"
   style.animated: true
 }
 health -> 완료 {
@@ -100,18 +113,18 @@ health -> 완료 {
 }
 
 검사 -> 중단: 실패 {
-  style.stroke: "#ef4444"
+  style.stroke: "#3490ff"
   style.stroke-dash: 3
 }
 환경변수 -> 중단: 실패 {
-  style.stroke: "#ef4444"
+  style.stroke: "#3490ff"
   style.stroke-dash: 3
 }
 migrate -> 중단: 실패 {
-  style.stroke: "#ef4444"
+  style.stroke: "#f59e0b"
   style.stroke-dash: 3
 }
 rolling -> 롤백: 실패 {
-  style.stroke: "#ef4444"
+  style.stroke: "#22c55e"
   style.stroke-dash: 3
 }

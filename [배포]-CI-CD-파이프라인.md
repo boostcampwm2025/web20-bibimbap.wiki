@@ -19,7 +19,9 @@
 
 ## 파이프라인 개요
 
-![CI/CD 개요](diagrams/cicd-overview.svg)
+<p align="center">
+  <img src="diagrams/cicd-overview.svg" alt="CI/CD 개요" width="800">
+</p>
 
 | 단계 | 트리거 | 목적 |
 |------|--------|------|
@@ -46,7 +48,9 @@ on:
 
 ### Job 구성
 
-![CI Job 구조](diagrams/cicd-ci-jobs.svg)
+<p align="center">
+  <img src="diagrams/cicd-ci-jobs.svg" alt="CI Job 구조" width="600">
+</p>
 
 ### lint-and-test Job
 
@@ -105,7 +109,9 @@ concurrency:
 
 ### Job 구성
 
-![CD Job 구조](diagrams/cicd-cd-jobs.svg)
+<p align="center">
+  <img src="diagrams/cicd-cd-jobs.svg" alt="CD Job 구조" width="500">
+</p>
 
 ### build-and-push Job
 
@@ -127,7 +133,9 @@ concurrency:
 
 ### deploy Job
 
-![Deploy 시퀀스](diagrams/cicd-deploy-sequence.svg)
+<p align="center">
+  <img src="diagrams/cicd-deploy-sequence.svg" alt="Deploy 시퀀스" width="600">
+</p>
 
 **전송되는 파일:**
 
@@ -164,7 +172,9 @@ rollback:
 
 ### 롤백 프로세스
 
-![Rollback 시퀀스](diagrams/cicd-rollback-sequence.svg)
+<p align="center">
+  <img src="diagrams/cicd-rollback-sequence.svg" alt="Rollback 시퀀스" width="600">
+</p>
 
 ### 롤백 후 조치
 

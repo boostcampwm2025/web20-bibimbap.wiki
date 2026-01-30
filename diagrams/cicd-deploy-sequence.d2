@@ -16,18 +16,18 @@ GA -> GA: deploy.env 생성 {
   style.stroke: "#71717a"
 }
 GA -> Server: SCP 파일 전송 {
-  style.stroke: "#3490ff"
+  style.stroke: "#71717a"
   style.stroke-width: 2
 }
 GA -> Server: SSH 접속 {
-  style.stroke: "#3490ff"
+  style.stroke: "#71717a"
 }
 Server -> Server: deploy.sh 실행 {
-  style.stroke: "#22c55e"
+  style.stroke: "#3490ff"
   style.stroke-width: 2
 }
 GA <- Server: 배포 결과 {
-  style.stroke: "#22c55e"
+  style.stroke: "#3490ff"
   style.stroke-dash: 3
 }
 GA -> Server: 컨테이너 상태 확인 {

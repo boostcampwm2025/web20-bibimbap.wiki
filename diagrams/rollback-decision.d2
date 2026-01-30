@@ -55,20 +55,30 @@ direction: down
   style.border-radius: 8
 }
 
-문제 -> 서비스중단
-서비스중단 -> 즉시롤백: 예 {
+문제 -> 서비스중단 {
   style.stroke: "#ef4444"
+}
+서비스중단 -> 즉시롤백: 예 {
+  style.stroke: "#f59e0b"
   style.stroke-width: 2
   style.animated: true
 }
-서비스중단 -> 핵심기능: 아니오
-핵심기능 -> 빠른수정: 예
-핵심기능 -> 핫픽스검토: 아니오
+서비스중단 -> 핵심기능: 아니오 {
+  style.stroke: "#f59e0b"
+}
+핵심기능 -> 빠른수정: 예 {
+  style.stroke: "#f59e0b"
+}
+핵심기능 -> 핫픽스검토: 아니오 {
+  style.stroke: "#f59e0b"
+}
 빠른수정 -> 핫픽스배포: 예 {
-  style.stroke: "#22c55e"
+  style.stroke: "#f59e0b"
   style.animated: true
 }
 빠른수정 -> 즉시롤백: 아니오 {
-  style.stroke: "#ef4444"
+  style.stroke: "#f59e0b"
 }
-핫픽스검토 -> 모니터링
+핫픽스검토 -> 모니터링 {
+  style.stroke: "#6366f1"
+}

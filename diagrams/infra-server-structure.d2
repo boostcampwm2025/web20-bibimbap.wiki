@@ -119,35 +119,35 @@ Internet: Internet {
 }
 
 Internet -> VPC.APP.nginx: HTTPS 443 {
-  style.stroke: "#22c55e"
+  style.stroke: "#71717a"
   style.stroke-width: 3
   style.animated: true
 }
 VPC.APP.nginx -> VPC.APP.backend: /api/* {
-  style.stroke: "#3490ff"
+  style.stroke: "#22c55e"
   style.stroke-width: 2
   style.animated: true
 }
 VPC.APP.nginx -> VPC.APP.frontend: /* {
-  style.stroke: "#8b5cf6"
+  style.stroke: "#22c55e"
   style.stroke-width: 2
   style.animated: true
 }
 VPC.APP.backend -> VPC.APP.redis {
-  style.stroke: "#ef4444"
+  style.stroke: "#22c55e"
   style.stroke-width: 2
   style.animated: true
 }
 VPC.APP.backend -> VPC.DB.postgres: TCP 5432 {
-  style.stroke: "#f59e0b"
+  style.stroke: "#22c55e"
   style.stroke-width: 2
   style.animated: true
 }
 VPC.MON.prometheus -> VPC.APP: 메트릭 수집 {
-  style.stroke: "#ec4899"
+  style.stroke: "#f97316"
   style.stroke-dash: 5
 }
 VPC.MON.prometheus -> VPC.DB: 메트릭 수집 {
-  style.stroke: "#ec4899"
+  style.stroke: "#f97316"
   style.stroke-dash: 5
 }
