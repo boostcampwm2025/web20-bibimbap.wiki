@@ -110,7 +110,7 @@ concurrency:
 ### Job 구성
 
 <p align="center">
-  <img src="diagrams/cicd-cd-jobs.svg" alt="CD Job 구조" width="500">
+  <img src="diagrams/cicd-cd-jobs.svg" alt="CD Job 구조" width="600">
 </p>
 
 ### build-and-push Job
