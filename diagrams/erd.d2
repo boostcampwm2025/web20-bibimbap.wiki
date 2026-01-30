@@ -130,18 +130,18 @@ AdminInvitation: {
 }
 
 # Relationships
-AuthAccount.userId -> User.id
-CamperOrganization.userId -> User.id
-CamperOrganization.organizationId -> Organization.id
-CamperPreRegistration.claimedUserId -> User.id
-CamperPreRegistration.organizationId -> Organization.id
-Event.creatorId -> User.id
-Event.organizationId -> Organization.id
-EventSlot.eventId -> Event.id
-Reservation.userId -> User.id
-Reservation.slotId -> EventSlot.id
-EventNotification.userId -> User.id
-EventNotification.eventId -> Event.id
-AdminInvitation.invitedById -> User.id
-AdminInvitation.acceptedUserId -> User.id
-AdminInvitation.userId -> User.id
+AuthAccount.userId -> User.id: {style.animated: true}
+CamperOrganization.userId -> User.id: {style.animated: true}
+CamperOrganization.organizationId -> Organization.id: {style.animated: true}
+CamperPreRegistration.claimedUserId -> User.id: {style.animated: true}
+CamperPreRegistration.organizationId -> Organization.id: {style.animated: true}
+Event.creatorId -> User.id: {style.animated: true}
+Event.organizationId -> Organization.id: {style.animated: true}
+EventSlot.eventId -> Event.id: {style.animated: true}
+Reservation.userId -> User.id: {style.animated: true}
+Reservation.slotId -> EventSlot.id: {style.animated: true}
+EventNotification.userId -> User.id: {style.animated: true}
+EventNotification.eventId -> Event.id: {style.animated: true}
+AdminInvitation.invitedById -> User.id: {style.animated: true}
+AdminInvitation.acceptedUserId -> User.id: {style.animated: true}
+AdminInvitation.userId -> User.id: {style.animated: true}
