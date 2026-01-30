@@ -130,18 +130,18 @@ AdminInvitation: {
 }
 
 # Relationships
-AuthAccount.userId -> User.id: {style.animated: true}
-CamperOrganization.userId -> User.id: {style.animated: true}
-CamperOrganization.organizationId -> Organization.id: {style.animated: true}
-CamperPreRegistration.claimedUserId -> User.id: {style.animated: true}
-CamperPreRegistration.organizationId -> Organization.id: {style.animated: true}
-Event.creatorId -> User.id: {style.animated: true}
-Event.organizationId -> Organization.id: {style.animated: true}
-EventSlot.eventId -> Event.id: {style.animated: true}
-Reservation.userId -> User.id: {style.animated: true}
-Reservation.slotId -> EventSlot.id: {style.animated: true}
-EventNotification.userId -> User.id: {style.animated: true}
-EventNotification.eventId -> Event.id: {style.animated: true}
-AdminInvitation.invitedById -> User.id: {style.animated: true}
-AdminInvitation.acceptedUserId -> User.id: {style.animated: true}
-AdminInvitation.userId -> User.id: {style.animated: true}
+AuthAccount.userId -> User.id: {style.animated: true; style.stroke-width: 6}
+CamperOrganization.userId -> User.id: {style.animated: true; style.stroke-width: 6}
+CamperOrganization.organizationId -> Organization.id: {style.animated: true; style.stroke-width: 6}
+CamperPreRegistration.claimedUserId -> User.id: {style.animated: true; style.stroke-width: 6}
+CamperPreRegistration.organizationId -> Organization.id: {style.animated: true; style.stroke-width: 6}
+Event.creatorId -> User.id: {style.animated: true; style.stroke-width: 6}
+Event.organizationId -> Organization.id: {style.animated: true; style.stroke-width: 6}
+EventSlot.eventId -> Event.id: {style.animated: true; style.stroke-width: 6}
+Reservation.userId -> User.id: {style.animated: true; style.stroke-width: 6}
+Reservation.slotId -> EventSlot.id: {style.animated: true; style.stroke-width: 6}
+EventNotification.userId -> User.id: {style.animated: true; style.stroke-width: 6}
+EventNotification.eventId -> Event.id: {style.animated: true; style.stroke-width: 6}
+AdminInvitation.invitedById -> User.id: {style.animated: true; style.stroke-width: 6}
+AdminInvitation.acceptedUserId -> User.id: {style.animated: true; style.stroke-width: 6}
+AdminInvitation.userId -> User.id: {style.animated: true; style.stroke-width: 6}
