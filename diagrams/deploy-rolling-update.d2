@@ -1,92 +1,67 @@
-direction: down
+direction: right
 
 *.style.font-size: 28
 *.style.bold: true
 *.style.font-color: "#000"
 
-start: "배포 시작" {
-  shape: oval
-  style.fill: "#dbeafe"
-  style.stroke: "#3490ff"
-}
-
-redis: "1. Redis 업데이트" {
+redis: "1. Redis" {
+  shape: queue
   style.fill: "#fee2e2"
   style.stroke: "#ef4444"
-
-  old: "기존 Redis" {
-    shape: queue
-    style.fill: "#fecaca"
-    style.stroke: "#ef4444"
-  }
-  new: "새 Redis" {
-    shape: queue
-    style.fill: "#dcfce7"
-    style.stroke: "#22c55e"
-  }
-  old -> new: "교체" { style.stroke: "#ef4444"; style.font-size: 24 }
 }
 
-backend: "2. Backend 롤링" {
+backend: "2. Backend" {
   style.fill: "#dbeafe"
   style.stroke: "#3490ff"
 
-  new: "새 인스턴스\n시작" {
+  new: "새 인스턴스" {
     shape: hexagon
     style.fill: "#bfdbfe"
     style.stroke: "#3490ff"
   }
-  health: "Health\nCheck" {
+  health: "Health Check" {
     shape: diamond
     style.fill: "#fef3c7"
     style.stroke: "#f59e0b"
   }
-  stop: "기존 인스턴스\n종료" {
+  old: "기존 종료" {
     shape: hexagon
     style.fill: "#dcfce7"
     style.stroke: "#22c55e"
   }
-  new -> health { style.stroke: "#3490ff"; style.font-size: 24 }
-  health -> stop: "healthy" { style.stroke: "#22c55e"; style.font-size: 24 }
+  new -> health { style.stroke: "#3490ff" }
+  health -> old: "healthy" { style.stroke: "#22c55e"; style.font-size: 24 }
 }
 
-frontend: "3. Frontend 롤링" {
+frontend: "3. Frontend" {
   style.fill: "#dbeafe"
   style.stroke: "#3490ff"
 
-  new: "새 인스턴스\n시작" {
+  new: "새 인스턴스" {
     shape: hexagon
     style.fill: "#bfdbfe"
     style.stroke: "#3490ff"
   }
-  health: "Health\nCheck" {
+  health: "Health Check" {
     shape: diamond
     style.fill: "#fef3c7"
     style.stroke: "#f59e0b"
   }
-  stop: "기존 인스턴스\n종료" {
+  old: "기존 종료" {
     shape: hexagon
     style.fill: "#dcfce7"
     style.stroke: "#22c55e"
   }
-  new -> health { style.stroke: "#3490ff"; style.font-size: 24 }
-  health -> stop: "healthy" { style.stroke: "#22c55e"; style.font-size: 24 }
+  new -> health { style.stroke: "#3490ff" }
+  health -> old: "healthy" { style.stroke: "#22c55e"; style.font-size: 24 }
 }
 
-nginx: "4. Nginx 재시작" {
+nginx: "4. Nginx" {
   shape: hexagon
   style.fill: "#dcfce7"
   style.stroke: "#22c55e"
 }
 
-done: "✓ 무중단 배포 완료" {
-  shape: oval
-  style.fill: "#dcfce7"
-  style.stroke: "#22c55e"
-}
-
-start -> redis { style.stroke: "#3490ff" }
 redis -> backend { style.stroke: "#ef4444" }
 backend -> frontend { style.stroke: "#3490ff" }
 frontend -> nginx { style.stroke: "#3490ff" }
-nginx -> done { style.stroke: "#22c55e" }
