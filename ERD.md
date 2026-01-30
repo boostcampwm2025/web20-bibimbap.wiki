@@ -139,7 +139,7 @@ erDiagram
 <br>
 
 <p align="center">
-  <img src="./diagrams/erd-v3.svg" width="1000">
+  <img src="./diagrams/erd-v4.svg" width="1000">
 </p>
 
 ---
