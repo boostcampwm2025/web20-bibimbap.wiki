@@ -13,6 +13,10 @@
 | 2026-01-13 | [nginx healthcheck IPv6 이슈](#배포-nginx-healthcheck-ipv6-이슈) |
 | 2026-01-13 | [vite 포트 불일치 (502 Bad Gateway)](#배포-vite-포트-불일치-502-bad-gateway) |
 | 2026-01-14 | [환경변수 복호화 오류 (한 줄 누락)](#배포-환경변수-복호화-오류-한-줄-누락) |
+| 2026-01-14 | [Let's Encrypt DNS 검증 실패 → ZeroSSL 전환](#배포-lets-encrypt-dns-검증-실패--zerossl-전환) |
+| 2026-01-14 | [SWAG SSL 인증서 경로 불일치](#배포-swag-ssl-인증서-경로-불일치) |
+| 2026-01-14 | [Prisma 7 Docker ESM Config 오류](#배포-prisma-7-docker-esm-config-오류) |
+| 2026-01-15 | [lint-staged에서 ESLint 실행 실패](#배포-lint-staged에서-eslint-실행-실패) |
 | 2026-01-22 | [피쳐 브랜치에서 프로덕션 배포](#배포-피쳐-브랜치에서-프로덕션-배포) |
 | 2026-01-22 | [/api/metrics 인증 우회](#배포-apimetrics-인증-우회) |
 | 2026-01-22 | [dotenvx 환경변수 복호화 실패](#배포-dotenvx-환경변수-복호화-실패) |
@@ -213,6 +217,222 @@ dotenvx로 `.env.development` 파일 복호화 실패
 **관련 PR**
 
 - #124 chore: 환경변수 복호화 오류 수정 및 배포 URL/쿠키 설정 정리
+
+<br>
+
+---
+
+### [배포] Let's Encrypt DNS 검증 실패 → ZeroSSL 전환
+
+> 2026-01-14
+
+**증상**
+
+DuckDNS 도메인으로 Let's Encrypt 인증서 발급 시도 시 DNS 타임아웃 발생
+
+**원인**
+
+- DuckDNS는 동적 DNS 서비스로, Let's Encrypt의 DNS-01 챌린지에서 전파 지연 문제 발생
+- Let's Encrypt가 DNS TXT 레코드를 확인하기 전에 타임아웃
+- SWAG 컨테이너의 기본 설정이 Let's Encrypt를 사용
+
+**해결**
+
+SWAG 컨테이너에서 인증서 제공자를 ZeroSSL로 변경:
+
+```yaml
+# docker-compose.yml
+swag:
+  image: lscr.io/linuxserver/swag
+  environment:
+    - CERTPROVIDER=zerossl  # Let's Encrypt → ZeroSSL
+    - URL=bookstcamp.duckdns.org
+    - VALIDATION=duckdns
+    - DUCKDNSTOKEN=${DUCKDNS_TOKEN}
+```
+
+**ZeroSSL vs Let's Encrypt**
+
+| 항목 | Let's Encrypt | ZeroSSL |
+|------|--------------|---------|
+| DNS 검증 | 엄격한 타임아웃 | 더 유연한 전파 대기 |
+| DuckDNS 호환성 | 문제 발생 가능 | 호환성 좋음 |
+| 인증서 유효기간 | 90일 | 90일 |
+
+**관련 PR**
+
+- #117 deploy: DuckDNS + zeroSSL 사용해서 도메인 적용
+
+<br>
+
+---
+
+### [배포] SWAG SSL 인증서 경로 불일치
+
+> 2026-01-14
+
+**증상**
+
+SWAG 컨테이너로 SSL 인증서 발급 후 Nginx에서 인증서를 찾지 못함
+
+**원인**
+
+SWAG 컨테이너가 인증서를 `/config/etc/letsencrypt/` 하위에 저장하여 호스트 경로가 중첩됨:
+
+```
+호스트: /data/swag/etc/letsencrypt/
+컨테이너 내부: /config/etc/letsencrypt/
+실제 저장 위치: /data/swag/etc/letsencrypt/etc/letsencrypt/live/...
+```
+
+**해결**
+
+Docker Compose 볼륨 마운트 경로를 SWAG의 실제 저장 경로에 맞게 수정:
+
+```yaml
+# docker-compose.yml
+nginx:
+  volumes:
+    # 중첩된 경로를 그대로 마운트
+    - /data/swag/etc/letsencrypt/etc/letsencrypt:/etc/nginx/ssl:ro
+```
+
+**관련 PR**
+
+- #117 deploy: DuckDNS + zeroSSL 사용해서 도메인 적용
+
+<br>
+
+---
+
+### [배포] Prisma 7 Docker ESM Config 오류
+
+> 2026-01-14
+
+**증상**
+
+Docker 이미지 빌드 후 컨테이너에서 Prisma CLI 실행 시 오류:
+
+```
+Error: Cannot find module 'prisma/config'
+```
+
+**원인**
+
+- Prisma 7+ 버전은 ESM 기반 설정 파일(`prisma.config.mjs`) 필요
+- TypeScript 설정 파일(`prisma.config.ts`)은 Docker 이미지의 프로덕션 환경에서 직접 실행 불가
+- `ts-node`가 프로덕션 이미지에 포함되지 않음
+
+**해결**
+
+Dockerfile에서 ESM 설정 파일을 자동 생성:
+
+```dockerfile
+# backend/Dockerfile
+RUN printf '%s\n' \
+    "import { defineConfig } from 'prisma/config';" \
+    "export default defineConfig({" \
+    "  earlyAccess: true," \
+    "  schema: './prisma/schema.prisma'" \
+    "});" > prisma.config.mjs
+```
+
+**추가 변경**
+
+`prisma` 패키지를 devDependencies에서 dependencies로 이동 (프로덕션 런타임에서도 필요):
+
+```json
+// backend/package.json
+{
+  "dependencies": {
+    "prisma": "^7.0.0",  // devDependencies에서 이동
+    "@prisma/client": "^7.0.0"
+  }
+}
+```
+
+**관련 PR**
+
+- #117 deploy: DuckDNS + zeroSSL 사용해서 도메인 적용
+
+<br>
+
+---
+
+### [배포] lint-staged에서 ESLint 실행 실패
+
+> 2026-01-15
+
+**증상**
+
+`git commit` 실행 시 husky pre-commit 훅에서 ESLint 실행 실패:
+
+```
+✖ pnpm --filter backend lint
+ELIFECYCLE Command "lint" not found.
+```
+
+**원인**
+
+루트 `package.json`의 lint-staged 설정에서 `pnpm --filter` 명령어가 모노레포 구조에서 제대로 동작하지 않음:
+
+```json
+// package.json (기존)
+{
+  "lint-staged": {
+    "backend/**/*.{ts,tsx}": ["pnpm --filter backend lint --fix"],
+    "frontend/**/*.{ts,tsx}": ["pnpm --filter frontend lint --fix"]
+  }
+}
+```
+
+lint-staged가 변경된 파일 경로를 명령어에 전달할 때, `pnpm --filter`와 충돌 발생.
+
+**해결**
+
+lint-staged 설정을 각 패키지별로 분리:
+
+```json
+// backend/.lintstagedrc.json
+{
+  "*.{ts,tsx}": ["eslint --fix"]
+}
+```
+
+```json
+// frontend/.lintstagedrc.json
+{
+  "*.{ts,tsx}": ["eslint --fix"]
+}
+```
+
+```json
+// package.json (루트에서 lint-staged 설정 제거)
+{
+  "lint-staged": {}  // 제거됨
+}
+```
+
+**결과**
+
+- 각 패키지 디렉토리에서 lint-staged가 해당 패키지의 설정 파일을 자동으로 찾음
+- `pnpm --filter` 없이 직접 `eslint --fix` 실행
+- 변경된 파일만 대상으로 ESLint 실행
+
+**수정 파일**
+
+- `package.json` (lint-staged 설정 제거)
+- `backend/.lintstagedrc.json` (신규)
+- `frontend/.lintstagedrc.json` (신규)
+
+**관련 커밋**
+
+- `a9b7a0e` chore: lint-staged에서 pnpm filter로 eslint 실행하도록 수정
+- `8fe3770` fix: lint-staged 설정을 각 패키지 .lintstagedrc.json으로 분리
+
+**관련 PR**
+
+- #141 이벤트 생성 seed 구조 및 lint-staged eslint 실행 오류 수정
 
 <br>
 

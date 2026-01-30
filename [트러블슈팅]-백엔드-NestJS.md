@@ -275,14 +275,88 @@ export interface ReservationApiResponse {
 
 **증상**
 
-`pnpm test` 실행 시 mock 데이터 누락으로 테스트 실패
+`pnpm test` 실행 시 여러 테스트 파일에서 실패:
+
+```
+TypeError: Cannot read properties of undefined (reading 'track')
+TypeError: Cannot read properties of undefined (reading 'findMany')
+```
+
+**원인**
+
+1. Prisma 스키마에 새 모델/필드가 추가되었지만, mock 객체에 반영되지 않음
+2. 서비스 로직에서 `event.track`, `event.organizationId` 등 새 필드를 참조하는데, 테스트 mock 데이터에 해당 필드 누락
+3. `prisma.mock.ts`의 `createPrismaMock()`에 `camperOrganization`, `camperPreRegistration` 모델 mock 누락
+
+```typescript
+// 테스트 코드
+const result = await service.findOne(1);
+expect(result.track).toBe('WEB');  // mock에 track이 없어서 undefined
+
+// mock 데이터 (문제)
+const mockEvent = {
+  id: 1,
+  title: '테스트 이벤트',
+  // track, organizationId 등 누락
+};
+```
+
+**해결**
+
+1. `prisma.mock.ts`에 누락된 모델 mock 추가:
+
+```typescript
+// backend/src/test/mocks/prisma.mock.ts
+export function createPrismaMock() {
+  return {
+    // 기존 모델들...
+    camperOrganization: {
+      findMany: jest.fn(),
+      findFirst: jest.fn(),
+      create: jest.fn(),
+    },
+    camperPreRegistration: {
+      findMany: jest.fn(),
+      findFirst: jest.fn(),
+      update: jest.fn(),
+    },
+  };
+}
+```
+
+2. 각 테스트 파일의 mock 데이터에 누락된 필드 추가:
+
+```typescript
+// reservations.service.spec.ts
+const mockEvent = {
+  id: 1,
+  title: '테스트 이벤트',
+  track: 'WEB',                    // 추가
+  organizationId: 'org-uuid',      // 추가
+  startTime: new Date(),           // 추가
+  endTime: new Date(),             // 추가
+};
+
+// event-slots.service.spec.ts
+const mockSlot = {
+  id: 1,
+  eventId: 1,
+  reservations: [],                // 추가 (관계 필드)
+};
+```
+
+**핵심 포인트**
+
+- Prisma 스키마 변경 시 관련 mock도 함께 업데이트 필요
+- `createPrismaMock()` 헬퍼는 모든 Prisma 모델의 기본 메서드를 mock해야 함
+- 관계 필드(`reservations: []` 등)도 mock 데이터에 포함해야 include 쿼리 테스트 가능
 
 **수정 파일**
 
-- `prisma.mock.ts` - `camperOrganization`, `camperPreRegistration` mock 추가
-- `reservations.service.spec.ts` - `event.track`, `event.organizationId`, `event.startTime/endTime` 추가
-- `event-slots.service.spec.ts` - `reservations: []` 추가
-- `events.service.spec.ts` - `reservations` 포함 assertion 수정
+- `backend/src/test/mocks/prisma.mock.ts`
+- `backend/src/reservations/reservations.service.spec.ts`
+- `backend/src/event-slots/event-slots.service.spec.ts`
+- `backend/src/events/events.service.spec.ts`
 
 <br>
 
