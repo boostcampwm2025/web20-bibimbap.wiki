@@ -1,0 +1,23 @@
+direction: down
+
+*.style.font-size: 28
+*.style.bold: true
+*.style.font-color: "#000"
+
+start: "rollback.sh prod" { shape: oval; style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+
+find: "백업 파일 검색\nbackups/*.txt" { style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
+
+load: "환경변수 로드\n.deploy.env" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+
+down: "컨테이너 중지\ndocker compose down" { style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+
+restore: "이미지 복원\n백업된 태그로 전환" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+
+up: "컨테이너 시작\ndocker compose up -d" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+
+verify: "상태 확인\n10초 대기" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+
+done: "✓ 롤백 완료" { shape: oval; style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+
+start -> find -> load -> down -> restore -> up -> verify -> done

@@ -1,0 +1,44 @@
+direction: down
+
+*.style.font-size: 28
+*.style.bold: true
+*.style.font-color: "#000"
+
+title: {
+  label: VPC Network
+  near: top-center
+  shape: text
+  style.font-size: 32
+  style.bold: true
+}
+
+internet: Internet {
+  shape: cloud
+  style.fill: "#f5f5f5"
+  style.stroke: "#71717a"
+}
+
+vpc: "VPC (10.0.0.0/16)" {
+  style.fill: "#f0f9ff"
+  style.stroke: "#0ea5e9"
+
+  public: "Public Subnet\n10.0.0.0/24" {
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+
+    app: "App Server\n10.0.0.6" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+    mon: "Monitoring\n10.0.0.8" { style.fill: "#fce7f3"; style.stroke: "#ec4899" }
+  }
+
+  private: "Private Subnet\n10.0.1.0/24" {
+    style.fill: "#fef3c7"
+    style.stroke: "#f59e0b"
+
+    db: "DB Server\n10.0.0.7" { style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
+  }
+
+  public.app -> private.db: TCP 5432
+}
+
+internet -> vpc.public.app: HTTPS 443
+internet -> vpc.public.mon: HTTP 3000 { style.stroke: "#ec4899" }

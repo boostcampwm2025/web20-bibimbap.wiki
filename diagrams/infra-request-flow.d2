@@ -1,0 +1,23 @@
+direction: right
+
+*.style.font-size: 28
+*.style.bold: true
+*.style.font-color: "#000"
+
+user: "User" { shape: oval; style.fill: "#f5f5f5"; style.stroke: "#71717a" }
+
+nginx: "Nginx\n:443" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+
+backend: "Backend\n:3001" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+
+frontend: "Frontend\n:8080" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+
+redis: "Redis\n:6379" { style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+
+postgres: "PostgreSQL\n:5432" { style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
+
+user -> nginx: HTTPS
+nginx -> backend: "/api/*"
+nginx -> frontend: "/*"
+backend -> redis: cache/queue
+backend -> postgres: query

@@ -1,0 +1,21 @@
+direction: down
+
+*.style.font-size: 28
+*.style.bold: true
+*.style.font-color: "#000"
+
+fail: "deploy Job 실패" { shape: oval; style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+
+detect: "GitHub Actions 감지\nif: failure()" { style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
+
+rollback: "rollback Job 실행" { style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+
+ssh: "SSH로 서버 접속" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+
+script: "rollback.sh prod" { style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+
+restore: "백업에서 복원" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+
+done: "✓ 서비스 복구" { shape: oval; style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+
+fail -> detect -> rollback -> ssh -> script -> restore -> done

@@ -1,0 +1,24 @@
+direction: down
+
+*.style.font-size: 28
+*.style.bold: true
+*.style.font-color: "#000"
+
+start: "문제 발생" { shape: oval; style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
+
+q1: "서비스 중단?" { shape: diamond; style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+
+q2: "핵심 기능 불가?" { shape: diamond; style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
+
+rollback: "즉시 롤백" { style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+
+hotfix: "핫픽스 배포" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+
+monitor: "모니터링 후 판단" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+
+start -> q1
+q1 -> rollback: 예
+q1 -> q2: 아니오
+q2 -> rollback: 예
+q2 -> hotfix: 아니오 (UI 깨짐 등)
+q2 -> monitor: 아니오 (성능 저하)

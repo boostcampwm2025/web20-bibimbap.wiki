@@ -1,0 +1,19 @@
+direction: down
+
+*.style.font-size: 28
+*.style.bold: true
+*.style.font-color: "#000"
+
+fail: "deploy 실패" { shape: oval; style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+
+trigger: "rollback Job 트리거" { style.fill: "#fef3c7"; style.stroke: "#f59e0b" }
+
+ssh: "SSH 접속" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+
+script: "rollback.sh 실행" { style.fill: "#fee2e2"; style.stroke: "#ef4444" }
+
+restore: "이전 상태 복원" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+
+done: "✓ 롤백 완료" { shape: oval; style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+
+fail -> trigger -> ssh -> script -> restore -> done

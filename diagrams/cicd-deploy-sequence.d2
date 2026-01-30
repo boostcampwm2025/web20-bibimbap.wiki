@@ -1,0 +1,19 @@
+direction: down
+
+*.style.font-size: 28
+*.style.bold: true
+*.style.font-color: "#000"
+
+start: "deploy Job 시작" { shape: oval; style.fill: "#f5f5f5"; style.stroke: "#71717a" }
+
+files: "파일 전송\nscripts/, nginx/, docker-compose.yml" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+
+env: "환경변수 복호화\ndotenvx decrypt" { style.fill: "#dbeafe"; style.stroke: "#3490ff" }
+
+script: "deploy.sh 실행" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+
+health: "헬스체크" { style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+
+done: "✓ 배포 완료" { shape: oval; style.fill: "#dcfce7"; style.stroke: "#22c55e" }
+
+start -> files -> env -> script -> health -> done
