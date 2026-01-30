@@ -1,0 +1,101 @@
+direction: right
+
+*.style.font-size: 14
+*.style.bold: true
+
+vars: {
+  blue: "#3490ff"
+  orange: "#f59e0b"
+  pink: "#ec4899"
+  gray: "#71717a"
+}
+
+# ════════════════════════════════════════════════════════════════
+# Internet
+# ════════════════════════════════════════════════════════════════
+
+internet: "Internet" {
+  shape: cloud
+  style.fill: "#f5f5f5"
+  style.stroke: ${gray}
+}
+
+# ════════════════════════════════════════════════════════════════
+# VPC
+# ════════════════════════════════════════════════════════════════
+
+vpc: "VPC (10.0.0.0/16)" {
+  style.fill: "#f0f9ff"
+  style.stroke: "#0ea5e9"
+  style.stroke-width: 2
+  style.font-size: 16
+  style.3d: true
+
+  # ──────────────────────────────────────────────────────────────
+  # App Server
+  # ──────────────────────────────────────────────────────────────
+
+  app: "bookstcamp-server\n10.0.0.6\nbookstcamp.duckdns.org" {
+    icon: https://icon.icepanel.io/Technology/svg/Linux.svg
+    style.fill: "#eff6ff"
+    style.stroke: ${blue}
+    style.stroke-width: 2
+    style.3d: true
+    label.near: bottom-center
+  }
+
+  # ──────────────────────────────────────────────────────────────
+  # DB Server
+  # ──────────────────────────────────────────────────────────────
+
+  db: "bookstcamp-db\n10.0.0.7\n(내부 전용)" {
+    icon: https://icon.icepanel.io/Technology/svg/PostgresSQL.svg
+    style.fill: "#fef3c7"
+    style.stroke: ${orange}
+    style.stroke-width: 2
+    style.3d: true
+    label.near: bottom-center
+  }
+
+  # ──────────────────────────────────────────────────────────────
+  # Monitoring Server
+  # ──────────────────────────────────────────────────────────────
+
+  mon: "bookstcamp-monitoring\n10.0.0.8\n49.50.139.155" {
+    icon: https://icon.icepanel.io/Technology/svg/Grafana.svg
+    style.fill: "#fce7f3"
+    style.stroke: ${pink}
+    style.stroke-width: 2
+    style.3d: true
+    label.near: bottom-center
+  }
+
+  # ──────────────────────────────────────────────────────────────
+  # 내부 연결
+  # ──────────────────────────────────────────────────────────────
+
+  app -> db: "PostgreSQL\n:5432" {
+    style.stroke: ${orange}
+  }
+
+  db -> mon: "" {
+    style.opacity: 0
+  }
+
+  mon -> app: "scrape\n:9100, :3001, :9121" {
+    style.stroke: ${pink}
+    style.stroke-dash: 3
+  }
+}
+
+# ════════════════════════════════════════════════════════════════
+# 외부 연결
+# ════════════════════════════════════════════════════════════════
+
+internet -> vpc.app: "HTTPS\n:443" {
+  style.stroke: ${blue}
+}
+
+internet -> vpc.mon: "HTTP\n:3000" {
+  style.stroke: ${pink}
+}
