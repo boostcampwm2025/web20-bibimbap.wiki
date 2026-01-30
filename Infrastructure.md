@@ -3,7 +3,7 @@
 ## CI/CD Pipeline
 
 <p align="center">
-  <img src="./diagrams/cicd-overview.svg" height="700">
+  <img src="./diagrams/cicd-overview.svg" width="440">
 </p>
 
 ## Server Structure
