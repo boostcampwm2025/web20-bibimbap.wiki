@@ -1,0 +1,59 @@
+direction: down
+
+감지: 배포 실패 감지 {
+  shape: rectangle
+  style.fill: "#ef4444"
+  style.font-color: "#fff"
+}
+
+자동가능: 자동 롤백 가능? {
+  shape: diamond
+  style.fill: "#f59e0b"
+  style.font-color: "#fff"
+}
+
+자동롤백: 자동 롤백 실행 {
+  shape: rectangle
+  style.fill: "#22c55e"
+  style.font-color: "#fff"
+}
+수동필요: 수동 롤백 필요 {
+  shape: rectangle
+  style.fill: "#71717a"
+  style.font-color: "#fff"
+}
+수동실행: rollback.sh 실행 {
+  shape: rectangle
+  style.fill: "#3490ff"
+  style.font-color: "#fff"
+}
+
+복원: 이전 상태 복원 {
+  shape: rectangle
+  style.fill: "#22c55e"
+  style.font-color: "#fff"
+}
+
+분석: 원인 분석 {
+  shape: rectangle
+  style.fill: "#8b5cf6"
+  style.font-color: "#fff"
+}
+재배포: 수정 후 재배포 {
+  shape: rectangle
+  style.fill: "#3490ff"
+  style.font-color: "#fff"
+}
+
+감지 -> 자동가능
+자동가능 -> 자동롤백: 예 {
+  style.stroke: "#22c55e"
+}
+자동가능 -> 수동필요: 아니오 {
+  style.stroke: "#ef4444"
+}
+수동필요 -> 수동실행
+자동롤백 -> 복원
+수동실행 -> 복원
+복원 -> 분석
+분석 -> 재배포

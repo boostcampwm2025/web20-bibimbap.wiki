@@ -1,0 +1,42 @@
+direction: down
+
+선택: 배포 방법 선택 {
+  shape: diamond
+  style.fill: "#f59e0b"
+  style.font-color: "#fff"
+}
+
+일반: PR 머지 → main {
+  shape: rectangle
+  style.fill: "#71717a"
+  style.font-color: "#fff"
+}
+긴급: GitHub Actions 수동 실행 {
+  shape: rectangle
+  style.fill: "#f59e0b"
+  style.font-color: "#fff"
+}
+특수: 서버 직접 접속 {
+  shape: rectangle
+  style.fill: "#ef4444"
+  style.font-color: "#fff"
+}
+
+자동배포: 자동 배포 {
+  shape: rectangle
+  style.fill: "#22c55e"
+  style.font-color: "#fff"
+}
+수동실행: deploy.sh 실행 {
+  shape: rectangle
+  style.fill: "#3490ff"
+  style.font-color: "#fff"
+}
+
+선택 -> 일반: 일반
+선택 -> 긴급: 긴급
+선택 -> 특수: 특수
+
+일반 -> 자동배포
+긴급 -> 자동배포
+특수 -> 수동실행

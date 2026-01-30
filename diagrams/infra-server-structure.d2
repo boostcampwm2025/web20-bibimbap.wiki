@@ -1,0 +1,90 @@
+direction: down
+
+VPC: NCP VPC (10.0.0.0/16) {
+  style.fill: "#f0f4fa"
+  style.stroke: "#3490ff"
+
+  APP: App Server\nbookstcamp-server {
+    style.fill: "#e4effe"
+
+    nginx: Nginx {
+      shape: rectangle
+      style.fill: "#22c55e"
+      style.font-color: "#fff"
+    }
+    backend: Backend {
+      shape: rectangle
+      style.fill: "#3490ff"
+      style.font-color: "#fff"
+    }
+    frontend: Frontend {
+      shape: rectangle
+      style.fill: "#8b5cf6"
+      style.font-color: "#fff"
+    }
+    redis: Redis {
+      shape: cylinder
+      style.fill: "#ef4444"
+      style.font-color: "#fff"
+    }
+    node_exp: Node Exporter {
+      shape: rectangle
+      style.fill: "#71717a"
+      style.font-color: "#fff"
+    }
+    redis_exp: Redis Exporter {
+      shape: rectangle
+      style.fill: "#71717a"
+      style.font-color: "#fff"
+    }
+  }
+
+  DB: DB Server\nbookstcamp-db {
+    style.fill: "#fef3c7"
+
+    postgres: PostgreSQL {
+      shape: cylinder
+      style.fill: "#f59e0b"
+      style.font-color: "#fff"
+    }
+  }
+
+  MON: Monitoring Server\nbookstcamp-monitoring {
+    style.fill: "#fce7f3"
+
+    prometheus: Prometheus {
+      shape: rectangle
+      style.fill: "#ec4899"
+      style.font-color: "#fff"
+    }
+    grafana: Grafana {
+      shape: rectangle
+      style.fill: "#f97316"
+      style.font-color: "#fff"
+    }
+  }
+}
+
+Internet: Internet {
+  shape: cloud
+  style.fill: "#e4e4e7"
+}
+
+Internet -> VPC.APP.nginx: HTTPS 443 {
+  style.stroke: "#22c55e"
+  style.stroke-width: 2
+}
+VPC.APP.nginx -> VPC.APP.backend
+VPC.APP.nginx -> VPC.APP.frontend
+VPC.APP.backend -> VPC.APP.redis
+VPC.APP.backend -> VPC.DB.postgres: TCP 5432 {
+  style.stroke: "#f59e0b"
+}
+VPC.MON.prometheus -> VPC.APP: 메트릭 수집 {
+  style.stroke: "#ec4899"
+  style.stroke-dash: 3
+}
+VPC.MON.prometheus -> VPC.DB: 메트릭 수집 {
+  style.stroke: "#ec4899"
+  style.stroke-dash: 3
+}

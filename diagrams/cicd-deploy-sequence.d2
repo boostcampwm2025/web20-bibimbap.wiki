@@ -1,0 +1,17 @@
+shape: sequence_diagram
+
+GA: GitHub Actions
+Server: Production Server
+
+GA -> GA: dotenvx로 DATABASE_URL 복호화
+GA -> GA: deploy.env 생성
+GA -> Server: SCP 파일 전송 {
+  style.stroke: "#3490ff"
+}
+GA -> Server: SSH 접속 {
+  style.stroke: "#3490ff"
+}
+Server -> Server: deploy.sh 실행
+GA <- Server: 배포 결과
+GA -> Server: 컨테이너 상태 확인
+GA -> Server: 리소스 사용량 확인

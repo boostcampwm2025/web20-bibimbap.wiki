@@ -1,0 +1,48 @@
+direction: right
+
+Public: Public Subnet {
+  style.fill: "#e4effe"
+  style.stroke: "#3490ff"
+
+  APP: App Server {
+    shape: rectangle
+    style.fill: "#3490ff"
+    style.font-color: "#fff"
+  }
+  MON: Monitoring Server {
+    shape: rectangle
+    style.fill: "#ec4899"
+    style.font-color: "#fff"
+  }
+}
+
+Private: Private Subnet {
+  style.fill: "#fef3c7"
+  style.stroke: "#f59e0b"
+
+  DB: DB Server {
+    shape: rectangle
+    style.fill: "#f59e0b"
+    style.font-color: "#fff"
+  }
+}
+
+Internet: Internet {
+  shape: cloud
+  style.fill: "#e4e4e7"
+}
+
+Internet -> Public.APP: HTTPS {
+  style.stroke: "#22c55e"
+  style.stroke-width: 2
+}
+Internet -> Public.MON: Grafana {
+  style.stroke: "#ec4899"
+}
+Public.APP -> Private.DB: PostgreSQL {
+  style.stroke: "#f59e0b"
+}
+Public.MON -> Public.APP: 메트릭 수집 {
+  style.stroke: "#ec4899"
+  style.stroke-dash: 3
+}

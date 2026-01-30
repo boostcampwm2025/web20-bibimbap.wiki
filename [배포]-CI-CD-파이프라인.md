@@ -19,24 +19,7 @@
 
 ## 파이프라인 개요
 
-```mermaid
-graph LR
-    subgraph CI["CI (PR → develop)"]
-        A[PR 생성] --> B[Lint & Test]
-        B --> C[Docker Build]
-        C --> D{CI 성공?}
-    end
-
-    subgraph CD["CD (push → main)"]
-        E[main 머지] --> F[Build & Push]
-        F --> G[Deploy to Server]
-        G --> H[Deploy Monitoring]
-        G --> I{배포 성공?}
-        I -->|실패| J[자동 롤백]
-    end
-
-    D -->|성공| E
-```
+![CI/CD 개요](diagrams/cicd-overview.svg)
 
 | 단계 | 트리거 | 목적 |
 |------|--------|------|
@@ -63,23 +46,7 @@ on:
 
 ### Job 구성
 
-```mermaid
-graph TB
-    subgraph CI["CI 파이프라인"]
-        subgraph Parallel["병렬 실행"]
-            A["lint-and-test<br/>(backend)"]
-            B["lint-and-test<br/>(frontend)"]
-            C["build-docker-images<br/>(backend)"]
-            D["build-docker-images<br/>(frontend)"]
-        end
-        E["ci-success<br/>(게이트)"]
-    end
-
-    A --> E
-    B --> E
-    C --> E
-    D --> E
-```
+![CI Job 구조](diagrams/cicd-ci-jobs.svg)
 
 ### lint-and-test Job
 
@@ -138,21 +105,7 @@ concurrency:
 
 ### Job 구성
 
-```mermaid
-graph TB
-    subgraph CD["Production 배포"]
-        A["build-and-push<br/>(backend)"]
-        B["build-and-push<br/>(frontend)"]
-        C["deploy"]
-        D["deploy-monitoring"]
-        E["rollback<br/>(실패 시)"]
-    end
-
-    A --> C
-    B --> C
-    C --> D
-    C -->|실패| E
-```
+![CD Job 구조](diagrams/cicd-cd-jobs.svg)
 
 ### build-and-push Job
 
@@ -174,20 +127,7 @@ graph TB
 
 ### deploy Job
 
-```mermaid
-sequenceDiagram
-    participant GA as GitHub Actions
-    participant S as Production Server
-
-    GA->>GA: dotenvx로 DATABASE_URL 복호화
-    GA->>GA: deploy.env 생성
-    GA->>S: SCP 파일 전송
-    GA->>S: SSH 접속
-    S->>S: deploy.sh 실행
-    S-->>GA: 배포 결과
-    GA->>S: 컨테이너 상태 확인
-    GA->>S: 리소스 사용량 확인
-```
+![Deploy 시퀀스](diagrams/cicd-deploy-sequence.svg)
 
 **전송되는 파일:**
 
@@ -224,19 +164,7 @@ rollback:
 
 ### 롤백 프로세스
 
-```mermaid
-sequenceDiagram
-    participant GA as GitHub Actions
-    participant S as Production Server
-
-    Note over GA: deploy Job 실패 감지
-    GA->>S: SSH 접속
-    S->>S: rollback.sh 실행
-    S->>S: 컨테이너 중지
-    S->>S: 이전 이미지로 재시작
-    S-->>GA: 롤백 완료
-    GA->>GA: 로그 확인 안내 메시지
-```
+![Rollback 시퀀스](diagrams/cicd-rollback-sequence.svg)
 
 ### 롤백 후 조치
 

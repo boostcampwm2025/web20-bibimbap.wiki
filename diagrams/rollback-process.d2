@@ -1,0 +1,95 @@
+direction: down
+
+실행: rollback.sh 실행 {
+  shape: oval
+  style.fill: "#3490ff"
+  style.font-color: "#fff"
+}
+
+백업확인: 백업 디렉토리 확인 {
+  shape: rectangle
+  style.fill: "#71717a"
+  style.font-color: "#fff"
+}
+
+타임스탬프: 타임스탬프 지정? {
+  shape: diamond
+  style.fill: "#f59e0b"
+  style.font-color: "#fff"
+}
+
+최신검색: 최신 백업 검색 {
+  shape: rectangle
+  style.fill: "#3490ff"
+  style.font-color: "#fff"
+}
+지정사용: 지정된 백업 사용 {
+  shape: rectangle
+  style.fill: "#3490ff"
+  style.font-color: "#fff"
+}
+
+존재확인: 백업 파일 존재 확인 {
+  shape: rectangle
+  style.fill: "#71717a"
+  style.font-color: "#fff"
+}
+
+인터랙티브: Interactive? {
+  shape: diamond
+  style.fill: "#f59e0b"
+  style.font-color: "#fff"
+}
+
+사용자확인: 사용자 확인 {
+  shape: rectangle
+  style.fill: "#8b5cf6"
+  style.font-color: "#fff"
+}
+자동진행: 자동 진행 {
+  shape: rectangle
+  style.fill: "#22c55e"
+  style.font-color: "#fff"
+}
+
+중지: 컨테이너 중지 {
+  shape: rectangle
+  style.fill: "#ef4444"
+  style.font-color: "#fff"
+}
+재시작: 이전 이미지로 재시작 {
+  shape: rectangle
+  style.fill: "#22c55e"
+  style.font-color: "#fff"
+}
+대기: 10초 대기 {
+  shape: rectangle
+  style.fill: "#71717a"
+  style.font-color: "#fff"
+}
+상태확인: 상태 확인 {
+  shape: rectangle
+  style.fill: "#3490ff"
+  style.font-color: "#fff"
+}
+완료: 완료 {
+  shape: oval
+  style.fill: "#22c55e"
+  style.font-color: "#fff"
+}
+
+실행 -> 백업확인
+백업확인 -> 타임스탬프
+타임스탬프 -> 최신검색: 아니오
+타임스탬프 -> 지정사용: 예
+최신검색 -> 존재확인
+지정사용 -> 존재확인
+존재확인 -> 인터랙티브
+인터랙티브 -> 사용자확인: 예
+인터랙티브 -> 자동진행: 아니오
+사용자확인 -> 중지
+자동진행 -> 중지
+중지 -> 재시작
+재시작 -> 대기
+대기 -> 상태확인
+상태확인 -> 완료

@@ -1,0 +1,24 @@
+shape: sequence_diagram
+
+Deploy: deploy.sh
+Redis: Redis
+Backend: Backend
+Frontend: Frontend
+Nginx: Nginx
+
+Deploy -> Redis: 1. Redis 업데이트
+Deploy -> Backend: 2. Backend 롤링 업데이트 {
+  style.stroke: "#3490ff"
+}
+Backend -> Backend: 새 컨테이너 시작
+Backend -> Backend: 헬스체크
+Backend -> Backend: 이전 컨테이너 종료
+Deploy -> Frontend: 3. Frontend 롤링 업데이트 {
+  style.stroke: "#8b5cf6"
+}
+Frontend -> Frontend: 새 컨테이너 시작
+Frontend -> Frontend: 헬스체크
+Frontend -> Frontend: 이전 컨테이너 종료
+Deploy -> Nginx: 4. Nginx 리로드 {
+  style.stroke: "#22c55e"
+}

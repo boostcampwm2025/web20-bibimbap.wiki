@@ -1,0 +1,29 @@
+shape: sequence_diagram
+
+Prometheus: Prometheus
+NodeExporter: Node Exporter
+RedisExporter: Redis Exporter
+Backend: Backend /metrics
+Grafana: Grafana
+
+Prometheus -> NodeExporter: GET /metrics (시스템) {
+  style.stroke: "#ec4899"
+}
+Prometheus <- NodeExporter: " "
+
+Prometheus -> RedisExporter: GET /metrics (Redis) {
+  style.stroke: "#ef4444"
+}
+Prometheus <- RedisExporter: " "
+
+Prometheus -> Backend: GET /api/metrics (앱) {
+  style.stroke: "#3490ff"
+}
+Prometheus <- Backend: " "
+
+Grafana -> Prometheus: PromQL 쿼리 {
+  style.stroke: "#f97316"
+}
+Grafana <- Prometheus: 시계열 데이터 {
+  style.stroke: "#f97316"
+}

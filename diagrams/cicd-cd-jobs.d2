@@ -1,0 +1,40 @@
+direction: down
+
+CD: Production 배포 {
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+
+  build_be: build-and-push\n(backend) {
+    shape: rectangle
+    style.fill: "#3490ff"
+    style.font-color: "#fff"
+  }
+  build_fe: build-and-push\n(frontend) {
+    shape: rectangle
+    style.fill: "#8b5cf6"
+    style.font-color: "#fff"
+  }
+  deploy: deploy {
+    shape: rectangle
+    style.fill: "#22c55e"
+    style.font-color: "#fff"
+  }
+  mon: deploy-monitoring {
+    shape: rectangle
+    style.fill: "#ec4899"
+    style.font-color: "#fff"
+  }
+  rollback: rollback\n(실패 시) {
+    shape: rectangle
+    style.fill: "#ef4444"
+    style.font-color: "#fff"
+  }
+}
+
+CD.build_be -> CD.deploy
+CD.build_fe -> CD.deploy
+CD.deploy -> CD.mon
+CD.deploy -> CD.rollback: 실패 {
+  style.stroke: "#ef4444"
+  style.stroke-dash: 3
+}

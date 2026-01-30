@@ -1,0 +1,36 @@
+shape: sequence_diagram
+
+Client: Client
+Nginx: Nginx
+Frontend: Frontend
+Backend: Backend
+Redis: Redis
+PostgreSQL: PostgreSQL
+
+Client -> Nginx: HTTPS 요청
+Client <- Nginx: " "
+
+Nginx -> Frontend: 정적 리소스 (/) {
+  style.stroke: "#8b5cf6"
+}
+Nginx <- Frontend: HTML/JS/CSS {
+  style.stroke: "#8b5cf6"
+}
+Client <- Nginx: 응답
+
+Nginx -> Backend: API 요청 (/api/*) {
+  style.stroke: "#3490ff"
+}
+Backend -> Redis: 캐시/대기열 {
+  style.stroke: "#ef4444"
+}
+Backend -> PostgreSQL: DB 쿼리 {
+  style.stroke: "#f59e0b"
+}
+Backend <- PostgreSQL: 데이터 {
+  style.stroke: "#f59e0b"
+}
+Nginx <- Backend: JSON 응답 {
+  style.stroke: "#3490ff"
+}
+Client <- Nginx: 응답

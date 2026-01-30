@@ -1,0 +1,80 @@
+direction: right
+
+CI: CI (PR → develop) {
+  style.fill: "#e4effe"
+  style.stroke: "#3490ff"
+
+  pr: PR 생성 {
+    shape: rectangle
+    style.fill: "#71717a"
+    style.font-color: "#fff"
+  }
+  lint: Lint & Test {
+    shape: rectangle
+    style.fill: "#3490ff"
+    style.font-color: "#fff"
+  }
+  build: Docker Build {
+    shape: rectangle
+    style.fill: "#3490ff"
+    style.font-color: "#fff"
+  }
+  check: CI 성공? {
+    shape: diamond
+    style.fill: "#f59e0b"
+    style.font-color: "#fff"
+  }
+
+  pr -> lint
+  lint -> build
+  build -> check
+}
+
+CD: CD (push → main) {
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+
+  merge: main 머지 {
+    shape: rectangle
+    style.fill: "#71717a"
+    style.font-color: "#fff"
+  }
+  push: Build & Push {
+    shape: rectangle
+    style.fill: "#22c55e"
+    style.font-color: "#fff"
+  }
+  deploy: Deploy to Server {
+    shape: rectangle
+    style.fill: "#22c55e"
+    style.font-color: "#fff"
+  }
+  mon: Deploy Monitoring {
+    shape: rectangle
+    style.fill: "#ec4899"
+    style.font-color: "#fff"
+  }
+  success: 배포 성공? {
+    shape: diamond
+    style.fill: "#f59e0b"
+    style.font-color: "#fff"
+  }
+  rollback: 자동 롤백 {
+    shape: rectangle
+    style.fill: "#ef4444"
+    style.font-color: "#fff"
+  }
+
+  merge -> push
+  push -> deploy
+  deploy -> mon
+  deploy -> success
+  success -> rollback: 실패 {
+    style.stroke: "#ef4444"
+  }
+}
+
+CI.check -> CD.merge: 성공 {
+  style.stroke: "#22c55e"
+  style.stroke-width: 2
+}

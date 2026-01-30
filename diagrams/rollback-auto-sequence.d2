@@ -1,0 +1,22 @@
+shape: sequence_diagram
+
+GA: GitHub Actions
+Server: Production Server
+
+GA -> GA: deploy Job 실패 감지 {
+  style.stroke: "#ef4444"
+}
+GA -> Server: SSH 접속
+GA -> Server: rollback.sh prod 실행
+Server -> Server: 현재 컨테이너 중지 {
+  style.stroke: "#ef4444"
+}
+Server -> Server: 백업된 이미지로 재시작 {
+  style.stroke: "#22c55e"
+}
+Server -> Server: 10초 대기
+Server -> Server: 상태 확인
+GA <- Server: 롤백 완료 {
+  style.stroke: "#22c55e"
+}
+GA -> GA: 실패 알림 및 조치 안내

@@ -1,0 +1,97 @@
+direction: down
+
+시작: 시작 {
+  shape: oval
+  style.fill: "#71717a"
+  style.font-color: "#fff"
+}
+
+검사: 배포 전 검사 {
+  shape: rectangle
+  style.fill: "#3490ff"
+  style.font-color: "#fff"
+}
+환경변수: 환경변수 검증 {
+  shape: rectangle
+  style.fill: "#3490ff"
+  style.font-color: "#fff"
+}
+로그인: NCP Registry 로그인 {
+  shape: rectangle
+  style.fill: "#3490ff"
+  style.font-color: "#fff"
+}
+백업: 컨테이너 상태 백업 {
+  shape: rectangle
+  style.fill: "#8b5cf6"
+  style.font-color: "#fff"
+}
+정리: Docker 리소스 정리 {
+  shape: rectangle
+  style.fill: "#71717a"
+  style.font-color: "#fff"
+}
+pull: 최신 이미지 Pull {
+  shape: rectangle
+  style.fill: "#22c55e"
+  style.font-color: "#fff"
+}
+migrate: Prisma 마이그레이션 {
+  shape: rectangle
+  style.fill: "#f59e0b"
+  style.font-color: "#fff"
+}
+rolling: 롤링 업데이트 {
+  shape: rectangle
+  style.fill: "#22c55e"
+  style.font-color: "#fff"
+}
+health: 헬스체크 {
+  shape: rectangle
+  style.fill: "#22c55e"
+  style.font-color: "#fff"
+}
+완료: 완료 {
+  shape: oval
+  style.fill: "#22c55e"
+  style.font-color: "#fff"
+}
+
+중단: 배포 중단 {
+  shape: rectangle
+  style.fill: "#ef4444"
+  style.font-color: "#fff"
+}
+롤백: 자동 롤백 {
+  shape: rectangle
+  style.fill: "#ef4444"
+  style.font-color: "#fff"
+}
+
+시작 -> 검사
+검사 -> 환경변수
+환경변수 -> 로그인
+로그인 -> 백업
+백업 -> 정리
+정리 -> pull
+pull -> migrate
+migrate -> rolling
+rolling -> health
+health -> 완료
+
+검사 -> 중단: 실패 {
+  style.stroke: "#ef4444"
+  style.stroke-dash: 3
+}
+환경변수 -> 중단: 실패 {
+  style.stroke: "#ef4444"
+  style.stroke-dash: 3
+}
+migrate -> 중단: 실패 {
+  style.stroke: "#ef4444"
+  style.stroke-dash: 3
+}
+rolling -> 롤백: 실패 {
+  style.stroke: "#ef4444"
+  style.stroke-dash: 3
+}

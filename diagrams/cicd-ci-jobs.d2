@@ -1,0 +1,44 @@
+direction: down
+
+CI: CI 파이프라인 {
+  style.fill: "#f0f4fa"
+  style.stroke: "#3490ff"
+
+  Parallel: 병렬 실행 {
+    style.fill: "#e4effe"
+    style.stroke: "#3490ff"
+    style.stroke-dash: 3
+
+    lint_be: lint-and-test\n(backend) {
+      shape: rectangle
+      style.fill: "#3490ff"
+      style.font-color: "#fff"
+    }
+    lint_fe: lint-and-test\n(frontend) {
+      shape: rectangle
+      style.fill: "#8b5cf6"
+      style.font-color: "#fff"
+    }
+    build_be: build-docker-images\n(backend) {
+      shape: rectangle
+      style.fill: "#3490ff"
+      style.font-color: "#fff"
+    }
+    build_fe: build-docker-images\n(frontend) {
+      shape: rectangle
+      style.fill: "#8b5cf6"
+      style.font-color: "#fff"
+    }
+  }
+
+  gate: ci-success\n(게이트) {
+    shape: rectangle
+    style.fill: "#22c55e"
+    style.font-color: "#fff"
+  }
+}
+
+CI.Parallel.lint_be -> CI.gate
+CI.Parallel.lint_fe -> CI.gate
+CI.Parallel.build_be -> CI.gate
+CI.Parallel.build_fe -> CI.gate

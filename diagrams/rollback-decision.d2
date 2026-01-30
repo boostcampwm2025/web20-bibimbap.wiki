@@ -1,0 +1,65 @@
+direction: down
+
+문제: 문제 발생 {
+  shape: oval
+  style.fill: "#ef4444"
+  style.font-color: "#fff"
+}
+
+서비스중단: 서비스 중단? {
+  shape: diamond
+  style.fill: "#f59e0b"
+  style.font-color: "#fff"
+}
+
+즉시롤백: 즉시 롤백 {
+  shape: rectangle
+  style.fill: "#ef4444"
+  style.font-color: "#fff"
+}
+
+핵심기능: 핵심 기능 영향? {
+  shape: diamond
+  style.fill: "#f59e0b"
+  style.font-color: "#fff"
+}
+
+빠른수정: 빠른 수정 가능? {
+  shape: diamond
+  style.fill: "#f59e0b"
+  style.font-color: "#fff"
+}
+
+핫픽스검토: 핫픽스 검토 {
+  shape: rectangle
+  style.fill: "#8b5cf6"
+  style.font-color: "#fff"
+}
+
+핫픽스배포: 핫픽스 배포 {
+  shape: rectangle
+  style.fill: "#22c55e"
+  style.font-color: "#fff"
+}
+
+모니터링: 모니터링 후 결정 {
+  shape: rectangle
+  style.fill: "#3490ff"
+  style.font-color: "#fff"
+}
+
+문제 -> 서비스중단
+서비스중단 -> 즉시롤백: 예 {
+  style.stroke: "#ef4444"
+  style.stroke-width: 2
+}
+서비스중단 -> 핵심기능: 아니오
+핵심기능 -> 빠른수정: 예
+핵심기능 -> 핫픽스검토: 아니오
+빠른수정 -> 핫픽스배포: 예 {
+  style.stroke: "#22c55e"
+}
+빠른수정 -> 즉시롤백: 아니오 {
+  style.stroke: "#ef4444"
+}
+핫픽스검토 -> 모니터링

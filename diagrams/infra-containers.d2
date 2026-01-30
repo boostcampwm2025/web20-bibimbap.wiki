@@ -1,0 +1,57 @@
+direction: down
+
+Docker: Docker Network\nbookstcamp-production-network {
+  style.fill: "#f0f4fa"
+  style.stroke: "#3490ff"
+  style.stroke-width: 2
+
+  nginx: nginx\n:80, :443 {
+    shape: hexagon
+    style.fill: "#22c55e"
+    style.font-color: "#fff"
+  }
+
+  backend: backend\n:3001 {
+    shape: hexagon
+    style.fill: "#3490ff"
+    style.font-color: "#fff"
+  }
+
+  frontend: frontend\n:8080 {
+    shape: hexagon
+    style.fill: "#8b5cf6"
+    style.font-color: "#fff"
+  }
+
+  redis: redis\n:6379 {
+    shape: cylinder
+    style.fill: "#ef4444"
+    style.font-color: "#fff"
+  }
+
+  node_exp: node-exporter\n:9100 {
+    shape: hexagon
+    style.fill: "#71717a"
+    style.font-color: "#fff"
+  }
+
+  redis_exp: redis-exporter\n:9121 {
+    shape: hexagon
+    style.fill: "#71717a"
+    style.font-color: "#fff"
+  }
+}
+
+Docker.nginx -> Docker.backend: /api/* {
+  style.stroke: "#3490ff"
+}
+Docker.nginx -> Docker.frontend: /* {
+  style.stroke: "#8b5cf6"
+}
+Docker.backend -> Docker.redis {
+  style.stroke: "#ef4444"
+}
+Docker.redis_exp -> Docker.redis: 메트릭 {
+  style.stroke: "#71717a"
+  style.stroke-dash: 3
+}
