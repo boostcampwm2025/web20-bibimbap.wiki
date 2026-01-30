@@ -1,0 +1,67 @@
+direction: right
+
+*.style.font-size: 28
+*.style.bold: true
+*.style.font-color: "#000"
+
+redis: "1. Redis" {
+  shape: queue
+  style.fill: "#fee2e2"
+  style.stroke: "#ef4444"
+}
+
+backend: "2. Backend" {
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+
+  new: "새 인스턴스" {
+    shape: hexagon
+    style.fill: "#bfdbfe"
+    style.stroke: "#3490ff"
+  }
+  health: "Health Check" {
+    shape: diamond
+    style.fill: "#fef3c7"
+    style.stroke: "#f59e0b"
+  }
+  old: "기존 종료" {
+    shape: hexagon
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+  }
+  new -> health { style.stroke: "#3490ff" }
+  health -> old: "healthy" { style.stroke: "#22c55e"; style.font-size: 24 }
+}
+
+frontend: "3. Frontend" {
+  style.fill: "#dbeafe"
+  style.stroke: "#3490ff"
+
+  new: "새 인스턴스" {
+    shape: hexagon
+    style.fill: "#bfdbfe"
+    style.stroke: "#3490ff"
+  }
+  health: "Health Check" {
+    shape: diamond
+    style.fill: "#fef3c7"
+    style.stroke: "#f59e0b"
+  }
+  old: "기존 종료" {
+    shape: hexagon
+    style.fill: "#dcfce7"
+    style.stroke: "#22c55e"
+  }
+  new -> health { style.stroke: "#3490ff" }
+  health -> old: "healthy" { style.stroke: "#22c55e"; style.font-size: 24 }
+}
+
+nginx: "4. Nginx" {
+  shape: hexagon
+  style.fill: "#dcfce7"
+  style.stroke: "#22c55e"
+}
+
+redis -> backend { style.stroke: "#ef4444" }
+backend -> frontend { style.stroke: "#3490ff" }
+frontend -> nginx { style.stroke: "#3490ff" }
