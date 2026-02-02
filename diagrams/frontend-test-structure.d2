@@ -1,0 +1,87 @@
+direction: down
+
+vars: {
+  # 폴더: 보라
+  folder-fill: "#f3e8ff"
+  folder-stroke: "#7c3aed"
+  # spec 파일: 초록
+  spec-fill: "#dcfce7"
+  spec-stroke: "#16a34a"
+  # mock 파일: 주황
+  mock-fill: "#ffedd5"
+  mock-stroke: "#ea580c"
+}
+
+*.style.font-size: 18
+*.style.bold: true
+*.style.font-color: "#1f2937"
+
+# ════════════════════════════════════════════════════════════════
+# Root
+# ════════════════════════════════════════════════════════════════
+
+frontend: "frontend" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+  style.stroke-width: 2
+  style.font-size: 24
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 1: Folders
+# ════════════════════════════════════════════════════════════════
+
+src: "src" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 2: src 하위
+# ════════════════════════════════════════════════════════════════
+
+test: "test" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 2: 파일들
+# ════════════════════════════════════════════════════════════════
+
+spec: "*.test.tsx (19개)" {
+  shape: page
+  style.fill: ${spec-fill}
+  style.stroke: ${spec-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 3: test 파일들
+# ════════════════════════════════════════════════════════════════
+
+setup: "setup.ts" {
+  shape: page
+  style.fill: ${mock-fill}
+  style.stroke: ${mock-stroke}
+}
+
+utils: "utils.tsx" {
+  shape: page
+  style.fill: ${mock-fill}
+  style.stroke: ${mock-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Connections
+# ════════════════════════════════════════════════════════════════
+
+frontend -> src { style.stroke: ${folder-stroke} }
+
+src -> spec { style.stroke: ${spec-stroke} }
+src -> test { style.stroke: ${folder-stroke} }
+
+test -> setup { style.stroke: ${mock-stroke} }
+test -> utils { style.stroke: ${mock-stroke} }

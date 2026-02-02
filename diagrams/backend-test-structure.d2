@@ -1,0 +1,121 @@
+direction: down
+
+vars: {
+  # 폴더: 파랑
+  folder-fill: "#dbeafe"
+  folder-stroke: "#2563eb"
+  # spec 파일: 초록
+  spec-fill: "#dcfce7"
+  spec-stroke: "#16a34a"
+  # mock 파일: 주황
+  mock-fill: "#ffedd5"
+  mock-stroke: "#ea580c"
+}
+
+*.style.font-size: 18
+*.style.bold: true
+*.style.font-color: "#1f2937"
+
+# ════════════════════════════════════════════════════════════════
+# Root
+# ════════════════════════════════════════════════════════════════
+
+backend: "backend" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+  style.stroke-width: 2
+  style.font-size: 24
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 1: Folders
+# ════════════════════════════════════════════════════════════════
+
+src: "src" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+}
+
+test: "test" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 2: src 하위
+# ════════════════════════════════════════════════════════════════
+
+mocks: "test/mocks" {
+  shape: package
+  style.fill: ${mock-fill}
+  style.stroke: ${mock-stroke}
+}
+
+integration: "test/integration" {
+  shape: package
+  style.fill: ${spec-fill}
+  style.stroke: ${spec-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 2: 파일들
+# ════════════════════════════════════════════════════════════════
+
+spec: "*.spec.ts (23개)" {
+  shape: page
+  style.fill: ${spec-fill}
+  style.stroke: ${spec-stroke}
+}
+
+e2e: "*.e2e-spec.ts (1개)" {
+  shape: page
+  style.fill: ${spec-fill}
+  style.stroke: ${spec-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 3: mocks 파일들
+# ════════════════════════════════════════════════════════════════
+
+prisma-mock: "prisma.mock.ts" {
+  shape: page
+  style.fill: ${mock-fill}
+  style.stroke: ${mock-stroke}
+}
+
+mock-factory: "mock-factory.ts" {
+  shape: page
+  style.fill: ${mock-fill}
+  style.stroke: ${mock-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 3: integration 파일들
+# ════════════════════════════════════════════════════════════════
+
+int-spec: "*.integration.spec.ts (1개)" {
+  shape: page
+  style.fill: ${spec-fill}
+  style.stroke: ${spec-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Connections
+# ════════════════════════════════════════════════════════════════
+
+backend -> src { style.stroke: ${folder-stroke} }
+backend -> test { style.stroke: ${folder-stroke} }
+
+src -> spec { style.stroke: ${spec-stroke} }
+src -> mocks { style.stroke: ${mock-stroke} }
+src -> integration { style.stroke: ${spec-stroke} }
+
+test -> e2e { style.stroke: ${spec-stroke} }
+
+mocks -> prisma-mock { style.stroke: ${mock-stroke} }
+mocks -> mock-factory { style.stroke: ${mock-stroke} }
+
+integration -> int-spec { style.stroke: ${spec-stroke} }
