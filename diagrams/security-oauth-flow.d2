@@ -1,0 +1,141 @@
+shape: sequence_diagram
+
+*.style.font-size: 24
+*.style.font-color: "#000"
+
+user: User {
+  shape: person
+}
+fe: Frontend {
+  icon: https://icon.icepanel.io/Technology/svg/React.svg
+}
+be: Backend {
+  icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
+}
+gh: GitHub {
+  icon: https://icon.icepanel.io/Technology/svg/GitHub.svg
+}
+db: PostgreSQL {
+  icon: https://icon.icepanel.io/Technology/svg/PostgresSQL.svg
+}
+
+# ════════════════════════════════════════════════════════════════
+# Flow - 색상 의미:
+# Blue: 클라이언트 요청
+# Green: 서버 내부 처리
+# Purple: 외부 서비스 (GitHub)
+# Orange: DB 작업
+# Red: 보안 관련 (쿠키 설정)
+# ════════════════════════════════════════════════════════════════
+
+user -> fe: 1. 로그인 버튼 클릭 {
+  style.stroke: "#3490ff"
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+fe -> be: 2. GET /auth/github {
+  style.stroke: "#3490ff"
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+be -> gh: 3. Redirect (client_id, scope) {
+  style.stroke: "#8b5cf6"
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+gh -> user: 4. GitHub 로그인 화면 {
+  style.stroke: "#8b5cf6"
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+user -> gh: 5. 계정 인증 + 권한 동의 {
+  style.stroke: "#8b5cf6"
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+gh -> be: 6. Callback (authorization code) {
+  style.stroke: "#8b5cf6"
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+be -> gh: 7. POST /access_token (code + secret) {
+  style.stroke: "#22c55e"
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+gh -> be: 8. Access Token 반환 {
+  style.stroke: "#8b5cf6"
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+be -> gh: 9. GET /user (프로필 조회) {
+  style.stroke: "#22c55e"
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+gh -> be: 10. GitHub 프로필 정보 {
+  style.stroke: "#8b5cf6"
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+be -> db: 11. User 조회/생성 {
+  style.stroke: "#f59e0b"
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+be -> be: 12. JWT 생성 (sub, role) {
+  style.stroke: "#22c55e"
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+be -> fe: 13. Set-Cookie (HttpOnly, Secure, SameSite) {
+  style.stroke: "#ef4444"
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+fe -> user: 14. 로그인 완료 {
+  style.stroke: "#3490ff"
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}

@@ -1,0 +1,189 @@
+direction: down
+
+*.style.font-size: 24
+*.style.bold: true
+*.style.font-color: "#000"
+
+vars: {
+  blue: "#3490ff"
+  green: "#22c55e"
+  orange: "#f59e0b"
+  red: "#ef4444"
+  gray: "#71717a"
+}
+
+# ════════════════════════════════════════════════════════════════
+# 색상 의미:
+# Gray: 외부 (Internet)
+# Red: 방화벽 (ACG)
+# Green: TLS 종단점 (Nginx)
+# Blue: 내부 네트워크 (Docker)
+# Orange: 데이터베이스 (PostgreSQL)
+# ════════════════════════════════════════════════════════════════
+
+# ════════════════════════════════════════════════════════════════
+# Internet (외부 - Gray)
+# ════════════════════════════════════════════════════════════════
+
+internet: "Internet" {
+  shape: cloud
+  style.fill: "#f5f5f5"
+  style.stroke: ${gray}
+  style.shadow: true
+}
+
+# ════════════════════════════════════════════════════════════════
+# Layer 1: ACG (방화벽 - Red)
+# ════════════════════════════════════════════════════════════════
+
+acg: "ACG (방화벽)" {
+  shape: hexagon
+  style.fill: "#fee2e2"
+  style.stroke: ${red}
+  style.shadow: true
+  style.3d: true
+
+  rules: "Inbound: 80, 443만 허용\n나머지 포트 전부 차단" {
+    shape: callout
+    style.fill: "#fff"
+    style.font-size: 20
+  }
+}
+
+# ════════════════════════════════════════════════════════════════
+# Layer 2: Nginx (TLS 종단점 - Green)
+# ════════════════════════════════════════════════════════════════
+
+nginx: "Nginx (TLS 종단점)" {
+  icon: https://icon.icepanel.io/Technology/svg/NGINX.svg
+  shape: step
+  style.fill: "#dcfce7"
+  style.stroke: ${green}
+  style.shadow: true
+
+  tls: "TLS 1.2/1.3\nECDHE (Forward Secrecy)\nZeroSSL 인증서" {
+    shape: callout
+    style.fill: "#bbf7d0"
+    style.font-size: 20
+  }
+
+  headers: "보안 헤더:\nHSTS, X-Frame-Options\nX-Content-Type-Options" {
+    shape: callout
+    style.fill: "#bbf7d0"
+    style.font-size: 20
+  }
+}
+
+# ════════════════════════════════════════════════════════════════
+# Layer 3: Docker Network (내부 - Blue)
+# ════════════════════════════════════════════════════════════════
+
+docker: "Docker Network (Internal)" {
+  shape: package
+  style.fill: "#f0f4fa"
+  style.stroke: ${blue}
+  style.shadow: true
+
+  backend: "Backend :3001" {
+    icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
+    shape: hexagon
+    style.fill: "#dcfce7"
+    style.shadow: true
+  }
+
+  frontend: "Frontend :8080" {
+    icon: https://icon.icepanel.io/Technology/svg/React.svg
+    shape: hexagon
+    style.fill: "#dbeafe"
+    style.shadow: true
+  }
+
+  redis: "Redis :6379" {
+    icon: https://icon.icepanel.io/Technology/svg/Redis.svg
+    shape: cylinder
+    style.fill: "#fee2e2"
+    style.shadow: true
+
+    auth: "requirepass 필수\n외부 접근 차단" {
+      shape: callout
+      style.fill: "#fff"
+      style.font-size: 20
+    }
+  }
+}
+
+# ════════════════════════════════════════════════════════════════
+# Layer 4: VPC Internal (DB - Orange)
+# ════════════════════════════════════════════════════════════════
+
+db: "PostgreSQL :5432" {
+  icon: https://icon.icepanel.io/Technology/svg/PostgresSQL.svg
+  shape: cylinder
+  style.fill: "#fef3c7"
+  style.stroke: ${orange}
+  style.shadow: true
+
+  vpc: "VPC 내부망에서만 접근\n인터넷에서 직접 연결 불가" {
+    shape: callout
+    style.fill: "#fff"
+    style.font-size: 20
+  }
+}
+
+# ════════════════════════════════════════════════════════════════
+# Connections
+# ════════════════════════════════════════════════════════════════
+
+internet -> acg: "1. HTTPS 요청" {
+  style.stroke: ${gray}
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+  style.animated: true
+}
+
+
+acg -> nginx: "2. 443 허용" {
+  style.stroke: ${red}
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+
+nginx -> docker.backend: "3. /api/* 라우팅" {
+  style.stroke: ${green}
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+nginx -> docker.frontend: "3. /* 라우팅" {
+  style.stroke: ${green}
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+docker.backend -> docker.redis: "4. Queue/Cache" {
+  style.stroke: ${blue}
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+}
+
+
+docker.backend -> db: "5. TCP 5432 (VPC)" {
+  style.stroke: ${orange}
+  style.stroke-width: 2
+  style.font-size: 20
+  style.font-color: "#000"
+  style.bold: true
+  style.animated: true
+}
+
