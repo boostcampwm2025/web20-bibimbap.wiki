@@ -1,4 +1,4 @@
-direction: right
+direction: down
 
 *.style.font-size: 24
 *.style.bold: true
@@ -12,15 +12,7 @@ vars: {
 }
 
 # ════════════════════════════════════════════════════════════════
-# 색상 의미:
-# Blue: 요청 입력
-# Orange: 인증 처리 (JwtAuthGuard)
-# Green: 인가 처리 (RolesGuard) / 성공
-# Red: 에러 응답
-# ════════════════════════════════════════════════════════════════
-
-# ════════════════════════════════════════════════════════════════
-# Request (입력)
+# Request
 # ════════════════════════════════════════════════════════════════
 
 req: "HTTP Request" {
@@ -29,21 +21,18 @@ req: "HTTP Request" {
   style.stroke: ${blue}
   style.shadow: true
 
-  cookie: "Cookie:\naccess_token=eyJ..." {
+  cookie: |md
+    **Cookie:** `access_token=eyJ...`
+    httpOnly, secure, sameSite
+  | {
     shape: callout
     style.fill: "#fff"
-    style.font-size: 20
-  }
-
-  cookie-opts: "httpOnly: JS 접근 차단\nsecure: HTTPS 전용 (prod)\nsameSite: lax (CSRF 방어)" {
-    shape: callout
-    style.fill: "#dbeafe"
-    style.font-size: 18
+    style.font-size: 16
   }
 }
 
 # ════════════════════════════════════════════════════════════════
-# JwtAuthGuard (인증 - Orange 계열)
+# JwtAuthGuard
 # ════════════════════════════════════════════════════════════════
 
 jwt-guard: "JwtAuthGuard" {
@@ -57,33 +46,39 @@ jwt-guard: "JwtAuthGuard" {
     style.fill: "#fff"
   }
 
-  extract: "Cookie에서\nJWT 추출" {
-    shape: step
-    style.fill: "#ffedd5"
+  public-desc: |md
+    데코레이터로 공개 API 지정
+    인증 없이 접근 허용
+  | {
+    shape: callout
+    style.fill: "#fff"
+    style.font-size: 16
   }
 
-  verify: "서명 검증\n(JWT_SECRET)" {
+  verify: |md
+    **JWT 검증**
+    (서명 + 만료)
+  | {
     shape: hexagon
     style.fill: "#ffedd5"
     style.shadow: true
   }
 
-  expire: "만료 시간\n확인" {
-    shape: hexagon
-    style.fill: "#ffedd5"
-  }
-
-  payload: "payload 추출\n{ sub, role }" {
-    shape: parallelogram
-    style.fill: "#ffedd5"
+  verify-desc: |md
+    JWT_SECRET으로 서명 검증
+    만료 시간 확인
+  | {
+    shape: callout
+    style.fill: "#fff"
+    style.font-size: 16
   }
 }
 
 # ════════════════════════════════════════════════════════════════
-# RolesGuard (인가 - Green 계열)
+# RolesGuard
 # ════════════════════════════════════════════════════════════════
 
-roles-guard: "RolesGuard (RBAC)" {
+roles-guard: "RolesGuard" {
   style.fill: "#dcfce7"
   style.stroke: ${green}
   style.shadow: true
@@ -94,16 +89,27 @@ roles-guard: "RolesGuard (RBAC)" {
     style.fill: "#fff"
   }
 
-  compare: "user.role\n검증" {
-    shape: hexagon
-    style.fill: "#bbf7d0"
-    style.shadow: true
-  }
-
-  roles: "USER: 예약 생성/취소\nADMIN: 이벤트/캠퍼 관리" {
+  check-desc: |md
+    데코레이터로 필요 역할 지정
+    없으면 역할 검사 스킵
+  | {
     shape: callout
     style.fill: "#fff"
-    style.font-size: 20
+    style.font-size: 16
+  }
+
+  compare: "role 비교" {
+    shape: hexagon
+    style.fill: "#bbf7d0"
+  }
+
+  roles: |md
+    **USER:** 예약 생성/취소
+    **ADMIN:** 이벤트/캠퍼 관리
+  | {
+    shape: callout
+    style.fill: "#fff"
+    style.font-size: 16
   }
 }
 
@@ -111,60 +117,61 @@ roles-guard: "RolesGuard (RBAC)" {
 # Results
 # ════════════════════════════════════════════════════════════════
 
-controller: "Controller\nHandler" {
-  icon: https://icon.icepanel.io/Technology/svg/Node.js.svg
+controller: "Controller" {
   shape: step
   style.fill: "#dcfce7"
   style.stroke: ${green}
   style.shadow: true
 }
 
-err-401: "401\nUnauthorized" {
+err-401: "401 Unauthorized" {
   shape: page
   style.fill: "#fee2e2"
   style.stroke: ${red}
-  style.shadow: true
+
+  desc: "토큰 없음/만료/위조" {
+    shape: callout
+    style.fill: "#fff"
+    style.font-size: 16
+  }
 }
 
-err-403: "403\nForbidden" {
+err-403: "403 Forbidden" {
   shape: page
   style.fill: "#fee2e2"
   style.stroke: ${red}
-  style.shadow: true
+
+  desc: "권한 부족" {
+    shape: callout
+    style.fill: "#fff"
+    style.font-size: 16
+  }
 }
 
 # ════════════════════════════════════════════════════════════════
 # Flow
 # ════════════════════════════════════════════════════════════════
 
-req -> jwt-guard.public: "1. 요청 진입" {
+req -> jwt-guard.public: "1. 요청" {
   style.stroke: ${blue}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
 }
 
-jwt-guard.public -> roles-guard.check: "Yes → 스킵" {
+jwt-guard.public -> roles-guard.check: "Yes (공개 API)" {
   style.stroke: ${green}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
 }
 
-jwt-guard.public -> jwt-guard.extract: "No → 2. JWT 추출" {
+jwt-guard.public -> jwt-guard.verify: "No → 2. 검증" {
   style.stroke: ${orange}
   style.stroke-width: 2
-  style.font-size: 20
-  style.font-color: "#000"
-  style.bold: true
-}
-
-jwt-guard.extract -> jwt-guard.verify: "3. 검증" {
-  style.stroke: ${orange}
-  style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
 }
@@ -172,65 +179,39 @@ jwt-guard.extract -> jwt-guard.verify: "3. 검증" {
 jwt-guard.verify -> err-401: "Fail" {
   style.stroke: ${red}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
 }
 
-jwt-guard.verify -> jwt-guard.expire: "Pass → 4. 만료확인" {
+jwt-guard.verify -> roles-guard.check: "Pass → 3. 인가" {
   style.stroke: ${orange}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
 }
 
-jwt-guard.expire -> err-401: "Expired" {
-  style.stroke: ${red}
-  style.stroke-width: 2
-  style.font-size: 20
-  style.font-color: "#000"
-  style.bold: true
-}
-
-jwt-guard.expire -> jwt-guard.payload: "Valid → 5. 추출" {
-  style.stroke: ${orange}
-  style.stroke-width: 2
-  style.font-size: 20
-  style.font-color: "#000"
-  style.bold: true
-}
-
-jwt-guard.payload -> roles-guard.check: "6. 역할검사" {
-  style.stroke: ${orange}
-  style.stroke-width: 2
-  style.font-size: 20
-  style.font-color: "#000"
-  style.bold: true
-  style.animated: true
-}
-
-roles-guard.check -> controller: "No → 완료" {
+roles-guard.check -> controller: "No (역할 불필요)" {
   style.stroke: ${green}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
 }
 
-roles-guard.check -> roles-guard.compare: "Yes → 7. 비교" {
+roles-guard.check -> roles-guard.compare: "Yes → 4. 비교" {
   style.stroke: ${green}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
 }
-
 
 roles-guard.compare -> err-403: "Fail" {
   style.stroke: ${red}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
 }
@@ -238,9 +219,8 @@ roles-guard.compare -> err-403: "Fail" {
 roles-guard.compare -> controller: "Pass → 완료" {
   style.stroke: ${green}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
   style.animated: true
 }
-

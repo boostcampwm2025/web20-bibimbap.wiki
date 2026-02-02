@@ -13,17 +13,7 @@ vars: {
 }
 
 # ════════════════════════════════════════════════════════════════
-# 색상 의미:
-# Blue: 요청 입력
-# Purple: 타입 변환 (transform)
-# Green: 화이트리스트 (whitelist)
-# Orange: 비허용 필드 거부 (forbidNonWhitelisted)
-# Blue (진한): class-validator 검증
-# Green: 성공 / Red: 실패
-# ════════════════════════════════════════════════════════════════
-
-# ════════════════════════════════════════════════════════════════
-# Request (입력 - Blue)
+# Request
 # ════════════════════════════════════════════════════════════════
 
 req: "HTTP Request" {
@@ -32,21 +22,27 @@ req: "HTTP Request" {
   style.stroke: ${blue}
   style.shadow: true
 
-  body: '{ "title": "이벤트", "count": "5" }' {
+  body: |md
+    `{ "title": "이벤트", "count": "5" }`
+  | {
     shape: callout
     style.fill: "#fff"
-    style.font-size: 20
+    style.font-size: 18
   }
 
-  attack: '공격 시도:\n{ "role": "ADMIN" } 추가 시\n→ step3에서 즉시 거부' {
+  attack: |md
+    **공격 시도:**
+    `{ "role": "ADMIN" }` 추가 시
+    → step3에서 즉시 거부
+  | {
     shape: callout
     style.fill: "#fee2e2"
-    style.font-size: 18
+    style.font-size: 16
   }
 }
 
 # ════════════════════════════════════════════════════════════════
-# ValidationPipe (처리 단계)
+# ValidationPipe
 # ════════════════════════════════════════════════════════════════
 
 pipe: "ValidationPipe (전역 적용)" {
@@ -60,10 +56,13 @@ pipe: "ValidationPipe (전역 적용)" {
     style.fill: "#f3e8ff"
     style.stroke: ${purple}
 
-    desc1: '"5" → 5 (타입 자동 변환)\n타입 혼동 공격 방지' {
+    desc1: |md
+      `"5"` → `5` (타입 자동 변환)
+      타입 혼동 공격 방지
+    | {
       shape: callout
       style.fill: "#fff"
-      style.font-size: 20
+      style.font-size: 16
     }
   }
 
@@ -72,41 +71,51 @@ pipe: "ValidationPipe (전역 적용)" {
     style.fill: "#dcfce7"
     style.stroke: ${green}
 
-    desc2: 'DTO에 정의된 필드만 허용\n미정의 필드 식별' {
+    desc2: |md
+      DTO에 정의된 필드만 허용
+      미정의 필드 식별
+    | {
       shape: callout
       style.fill: "#fff"
-      style.font-size: 20
+      style.font-size: 16
     }
   }
 
-  step3: "3. forbidNonWhitelisted: true" {
+  step3: "3. forbidNonWhitelisted" {
     shape: step
     style.fill: "#fef3c7"
     style.stroke: ${orange}
 
-    desc3: "미정의 필드 감지 시 즉시 거부\n악의적 페이로드 조기 차단" {
+    desc3: |md
+      미정의 필드 감지 시 즉시 거부
+      악의적 페이로드 조기 차단
+    | {
       shape: callout
       style.fill: "#fff"
-      style.font-size: 20
+      style.font-size: 16
     }
   }
 
-  step4: "4. class-validator 검증" {
+  step4: "4. class-validator" {
     shape: hexagon
     style.fill: "#dbeafe"
     style.stroke: ${blue}
     style.shadow: true
 
-    decorators: "@IsString() @IsInt()\n@IsEnum() @IsNotEmpty()\n@Min() @Max() ..." {
+    decorators: |md
+      `@IsString()` `@IsInt()`
+      `@IsEnum()` `@IsNotEmpty()`
+      `@Min()` `@Max()` ...
+    | {
       shape: callout
       style.fill: "#fff"
-      style.font-size: 20
+      style.font-size: 16
     }
   }
 }
 
 # ════════════════════════════════════════════════════════════════
-# Results (결과)
+# Results
 # ════════════════════════════════════════════════════════════════
 
 ok: "Valid DTO" {
@@ -115,10 +124,13 @@ ok: "Valid DTO" {
   style.stroke: ${green}
   style.shadow: true
 
-  result: '{ "title": "이벤트", "count": 5 }\n"5" → 5 변환 완료\n→ Controller로 전달' {
+  result: |md
+    `{ "title": "이벤트", "count": 5 }`
+    → Controller로 전달
+  | {
     shape: callout
     style.fill: "#fff"
-    style.font-size: 20
+    style.font-size: 16
   }
 }
 
@@ -128,10 +140,13 @@ err: "400 Bad Request" {
   style.stroke: ${red}
   style.shadow: true
 
-  msg: '{ "statusCode": 400,\n"message": ["검증 오류 상세"] }' {
+  msg: |md
+    `{ "statusCode": 400 }`
+    검증 오류 상세 반환
+  | {
     shape: callout
     style.fill: "#fff"
-    style.font-size: 20
+    style.font-size: 16
   }
 }
 
@@ -139,38 +154,35 @@ err: "400 Bad Request" {
 # Flow
 # ════════════════════════════════════════════════════════════════
 
-req -> pipe.step1: "1. 요청 진입" {
+req -> pipe.step1: "1. 요청" {
   style.stroke: ${blue}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
   style.animated: true
 }
 
-
-pipe.step1 -> pipe.step2: "2. 타입 변환 완료" {
+pipe.step1 -> pipe.step2: "2. 변환 완료" {
   style.stroke: ${purple}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
 }
 
-
-pipe.step2 -> pipe.step3: "3. 필드 식별 완료" {
+pipe.step2 -> pipe.step3: "3. 식별 완료" {
   style.stroke: ${green}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
 }
 
-
-pipe.step3 -> err: "Fail (미정의 필드)" {
+pipe.step3 -> err: "Fail" {
   style.stroke: ${red}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
 }
@@ -178,16 +190,15 @@ pipe.step3 -> err: "Fail (미정의 필드)" {
 pipe.step3 -> pipe.step4: "Pass → 4. 검증" {
   style.stroke: ${orange}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
 }
 
-
 pipe.step4 -> err: "Fail" {
   style.stroke: ${red}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
 }
@@ -195,9 +206,8 @@ pipe.step4 -> err: "Fail" {
 pipe.step4 -> ok: "Pass → 완료" {
   style.stroke: ${green}
   style.stroke-width: 2
-  style.font-size: 20
+  style.font-size: 18
   style.font-color: "#000"
   style.bold: true
   style.animated: true
 }
-
