@@ -99,6 +99,13 @@
 
 </details>
 
+<details>
+<summary><strong>7주차</strong></summary>
+
+- [2026‐02‐02(월)]([회의록]-[2026‐02‐02(월)])
+
+</details>
+
 ## 트러블슈팅
 - [인프라 / Terraform]([트러블슈팅]-인프라-Terraform)
 - [네트워크 / VPC]([트러블슈팅]-네트워크-VPC)
