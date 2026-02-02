@@ -43,7 +43,10 @@ acg: "ACG (방화벽)" {
   style.shadow: true
   style.3d: true
 
-  rules: "Inbound: 80, 443만 허용\n나머지 포트 전부 차단" {
+  rules: |md
+    **Inbound:** 80, 443만 허용
+    나머지 포트 전부 차단
+  | {
     shape: callout
     style.fill: "#fff"
     style.font-size: 20
@@ -61,13 +64,31 @@ nginx: "Nginx (TLS 종단점)" {
   style.stroke: ${green}
   style.shadow: true
 
-  tls: "TLS 1.2/1.3\nECDHE (Forward Secrecy)\nZeroSSL 인증서" {
+  tls: |md
+    **TLS 1.2/1.3**
+    ECDHE (Forward Secrecy)
+    ZeroSSL 인증서
+  | {
     shape: callout
     style.fill: "#bbf7d0"
     style.font-size: 20
   }
 
-  headers: "보안 헤더:\nHSTS, X-Frame-Options\nX-Content-Type-Options" {
+  headers: |md
+    **보안 헤더:**
+    HSTS, X-Frame-Options
+    X-Content-Type-Options
+    X-XSS-Protection
+  | {
+    shape: callout
+    style.fill: "#bbf7d0"
+    style.font-size: 20
+  }
+
+  redirect: |md
+    HTTP → HTTPS
+    301 리다이렉트
+  | {
     shape: callout
     style.fill: "#bbf7d0"
     style.font-size: 20
@@ -104,7 +125,10 @@ docker: "Docker Network (Internal)" {
     style.fill: "#fee2e2"
     style.shadow: true
 
-    auth: "requirepass 필수\n외부 접근 차단" {
+    auth: |md
+      **requirepass** 필수
+      외부 접근 차단
+    | {
       shape: callout
       style.fill: "#fff"
       style.font-size: 20
@@ -123,7 +147,10 @@ db: "PostgreSQL :5432" {
   style.stroke: ${orange}
   style.shadow: true
 
-  vpc: "VPC 내부망에서만 접근\n인터넷에서 직접 연결 불가" {
+  vpc: |md
+    **VPC 내부망**에서만 접근
+    인터넷에서 직접 연결 불가
+  | {
     shape: callout
     style.fill: "#fff"
     style.font-size: 20
