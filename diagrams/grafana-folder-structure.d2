@@ -1,0 +1,101 @@
+direction: down
+
+vars: {
+  # 폴더: 주황
+  folder-fill: "#ffedd5"
+  folder-stroke: "#ea580c"
+  # JSON 파일: 초록
+  json-fill: "#bbf7d0"
+  json-stroke: "#16a34a"
+  # YAML 파일: 보라
+  yaml-fill: "#e9d5ff"
+  yaml-stroke: "#9333ea"
+}
+
+*.style.font-size: 11
+
+# ════════════════════════════════════════════════════════════════
+# Root
+# ════════════════════════════════════════════════════════════════
+
+grafana: "grafana" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+  style.stroke-width: 2
+  style.font-size: 14
+  style.bold: true
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 1: Folders
+# ════════════════════════════════════════════════════════════════
+
+dashboards: "dashboards" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+}
+
+provisioning: "provisioning" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 2: dashboards/ files
+# ════════════════════════════════════════════════════════════════
+
+k6-json: "k6-load-testing.json" {
+  shape: page
+  style.fill: ${json-fill}
+  style.stroke: ${json-stroke}
+}
+
+queue-json: "queue-system.json" {
+  shape: page
+  style.fill: ${json-fill}
+  style.stroke: ${json-stroke}
+}
+
+reservation-json: "reservation-system.json" {
+  shape: page
+  style.fill: ${json-fill}
+  style.stroke: ${json-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 2: provisioning/
+# ════════════════════════════════════════════════════════════════
+
+prov-dashboards: "dashboards" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 3: provisioning/dashboards/
+# ════════════════════════════════════════════════════════════════
+
+default-yaml: "default.yaml" {
+  shape: page
+  style.fill: ${yaml-fill}
+  style.stroke: ${yaml-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Connections: Tree Structure
+# ════════════════════════════════════════════════════════════════
+
+grafana -> dashboards { style.stroke: ${folder-stroke} }
+grafana -> provisioning { style.stroke: ${folder-stroke} }
+
+dashboards -> k6-json { style.stroke: ${json-stroke} }
+dashboards -> queue-json { style.stroke: ${json-stroke} }
+dashboards -> reservation-json { style.stroke: ${json-stroke} }
+
+provisioning -> prov-dashboards { style.stroke: ${folder-stroke} }
+
+prov-dashboards -> default-yaml { style.stroke: ${yaml-stroke} }

@@ -1,0 +1,171 @@
+direction: down
+
+vars: {
+  # 폴더: 주황
+  folder-fill: "#ffedd5"
+  folder-stroke: "#ea580c"
+  # JS 파일: 노랑
+  js-fill: "#fef08a"
+  js-stroke: "#ca8a04"
+  # TS 파일: 파랑
+  ts-fill: "#bfdbfe"
+  ts-stroke: "#2563eb"
+  # JSON 파일: 초록
+  json-fill: "#bbf7d0"
+  json-stroke: "#16a34a"
+}
+
+*.style.font-size: 11
+
+# ════════════════════════════════════════════════════════════════
+# Root
+# ════════════════════════════════════════════════════════════════
+
+k6: "k6" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+  style.stroke-width: 2
+  style.font-size: 14
+  style.bold: true
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 1: Folders
+# ════════════════════════════════════════════════════════════════
+
+lib: "lib" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+}
+
+tests: "tests" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+}
+
+scripts: "scripts" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+}
+
+results: "results" {
+  shape: package
+  style.fill: ${folder-fill}
+  style.stroke: ${folder-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 1: Root files
+# ════════════════════════════════════════════════════════════════
+
+config-root: "config.js" {
+  shape: page
+  style.fill: ${js-fill}
+  style.stroke: ${js-stroke}
+}
+
+tokens-json: "test-tokens.json" {
+  shape: page
+  style.fill: ${json-fill}
+  style.stroke: ${json-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 2: lib/ files
+# ════════════════════════════════════════════════════════════════
+
+lib-config: "config.js" {
+  shape: page
+  style.fill: ${js-fill}
+  style.stroke: ${js-stroke}
+}
+
+lib-helpers: "helpers.js" {
+  shape: page
+  style.fill: ${js-fill}
+  style.stroke: ${js-stroke}
+}
+
+lib-thresholds: "thresholds.js" {
+  shape: page
+  style.fill: ${js-fill}
+  style.stroke: ${js-stroke}
+}
+
+lib-summary: "summary.js" {
+  shape: page
+  style.fill: ${js-fill}
+  style.stroke: ${js-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 2: tests/ files
+# ════════════════════════════════════════════════════════════════
+
+test-res-load: "reservation-load.js" {
+  shape: page
+  style.fill: ${js-fill}
+  style.stroke: ${js-stroke}
+}
+
+test-queue-load: "queue-load.js" {
+  shape: page
+  style.fill: ${js-fill}
+  style.stroke: ${js-stroke}
+}
+
+test-events: "events-load.js" {
+  shape: page
+  style.fill: ${js-fill}
+  style.stroke: ${js-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Level 2: scripts/ files
+# ════════════════════════════════════════════════════════════════
+
+script-gen: "generate-test-tokens.ts" {
+  shape: page
+  style.fill: ${ts-fill}
+  style.stroke: ${ts-stroke}
+}
+
+script-setup: "setup-load-test.ts" {
+  shape: page
+  style.fill: ${ts-fill}
+  style.stroke: ${ts-stroke}
+}
+
+script-reset: "reset-load-test.ts" {
+  shape: page
+  style.fill: ${ts-fill}
+  style.stroke: ${ts-stroke}
+}
+
+# ════════════════════════════════════════════════════════════════
+# Connections: Tree Structure
+# ════════════════════════════════════════════════════════════════
+
+k6 -> lib { style.stroke: ${folder-stroke} }
+k6 -> tests { style.stroke: ${folder-stroke} }
+k6 -> scripts { style.stroke: ${folder-stroke} }
+k6 -> results { style.stroke: ${folder-stroke} }
+k6 -> config-root { style.stroke: ${js-stroke} }
+k6 -> tokens-json { style.stroke: ${json-stroke} }
+
+lib -> lib-config { style.stroke: ${js-stroke} }
+lib -> lib-helpers { style.stroke: ${js-stroke} }
+lib -> lib-thresholds { style.stroke: ${js-stroke} }
+lib -> lib-summary { style.stroke: ${js-stroke} }
+
+tests -> test-res-load { style.stroke: ${js-stroke} }
+tests -> test-queue-load { style.stroke: ${js-stroke} }
+tests -> test-events { style.stroke: ${js-stroke} }
+
+scripts -> script-gen { style.stroke: ${ts-stroke} }
+scripts -> script-setup { style.stroke: ${ts-stroke} }
+scripts -> script-reset { style.stroke: ${ts-stroke} }
