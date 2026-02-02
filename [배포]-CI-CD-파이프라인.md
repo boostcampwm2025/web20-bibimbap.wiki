@@ -109,18 +109,5 @@ concurrency:
 
 ### 필요한 GitHub Secrets
 
-| Secret | 용도 |
-|--------|------|
-| `NCP_REGISTRY_URL` | Container Registry URL |
-| `NCP_REGISTRY_USERNAME` | Registry 사용자명 |
-| `NCP_REGISTRY_PASSWORD` | Registry 비밀번호 |
-| `DOTENVX_PRIVATE_KEY_PRODUCTION` | 환경변수 복호화 키 |
-| `PRODUCTION_SERVER_HOST` | App 서버 호스트 |
-| `PRODUCTION_SERVER_USER` | App 서버 사용자 |
-| `PRODUCTION_SSH_PRIVATE_KEY` | App 서버 SSH 키 |
-| `MONITORING_SERVER_HOST` | 모니터링 서버 호스트 |
-| `MONITORING_SERVER_USER` | 모니터링 서버 사용자 |
-| `MONITORING_SSH_PRIVATE_KEY` | 모니터링 서버 SSH 키 |
-| `GRAFANA_ADMIN_USER` | Grafana 관리자 ID |
-| `GRAFANA_ADMIN_PASSWORD` | Grafana 관리자 비밀번호 |
+→ [[환경변수 관리|[배포]-환경변수-관리#github-secrets]] 참조
 
