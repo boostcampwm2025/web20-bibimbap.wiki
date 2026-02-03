@@ -26,6 +26,14 @@
 | 2026-01-28 | [무중단 배포 (Zero-Downtime Deployment)](#배포-무중단-배포-zero-downtime-deployment) |
 | 2026-01-28 | [배포 전 코드 리뷰 - 주요 이슈 수정](#배포-배포-전-코드-리뷰---주요-이슈-수정) |
 | 2026-01-30 | [Redis 환경변수 전달 실패로 컨테이너 재시작 루프](#배포-redis-환경변수-전달-실패로-컨테이너-재시작-루프) |
+| 2026-02-03 | [Staging 환경 구축 - SSH 접속 문제](#배포-staging-환경-구축---ssh-접속-문제) |
+| 2026-02-03 | [Staging 환경 구축 - Terraform NIC 중복](#배포-staging-환경-구축---terraform-nic-중복) |
+| 2026-02-03 | [Staging 환경 구축 - SWAG SSL IPv6 오류](#배포-staging-환경-구축---swag-ssl-ipv6-오류) |
+| 2026-02-03 | [Staging 환경 구축 - deploy.sh local 키워드 오류](#배포-staging-환경-구축---deploysh-local-키워드-오류) |
+| 2026-02-03 | [Staging 환경 구축 - .env.staging 파일 손상](#배포-staging-환경-구축---envstaging-파일-손상) |
+| 2026-02-03 | [Staging 환경 구축 - dotenvx 키 이름 불일치](#배포-staging-환경-구축---dotenvx-키-이름-불일치) |
+| 2026-02-03 | [Staging 환경 구축 - PostgreSQL 스키마 권한](#배포-staging-환경-구축---postgresql-스키마-권한) |
+| 2026-02-03 | [K6 Staging 테스트 - JWT/Redis 인증 실패](#배포-k6-staging-테스트---jwtredis-인증-실패) |
 
 <br>
 
@@ -944,6 +952,316 @@ defaultJobOptions: {
 - [OWASP API Security Top 10](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
 - [ioredis retry strategy](https://github.com/redis/ioredis#auto-reconnect)
 - [BullMQ retry backoff](https://docs.bullmq.io/guide/retrying-failing-jobs)
+
+<br>
+
+---
+
+
+---
+
+## Staging 환경 구축 (2026-02-03)
+
+> 프로덕션과 동일한 구조의 Staging 환경 구축 과정에서 발생한 이슈들
+
+### [배포] Staging 환경 구축 - SSH 접속 문제
+
+> 2026-02-03
+
+**증상**
+
+NCP 서버 이미지로 생성한 Staging 서버에 SSH 접속 시 비밀번호를 요구함.
+
+**원인**
+
+- 기존 프로덕션 서버에 브루트포스 방지를 위해 비밀번호 인증이 비활성화되어 있음
+- 서버 이미지 생성 시 SSH 키 쌍의 암호화/복호화 키가 새 서버에서 유효하지 않음
+- NCP 서버 이미지는 보안상 기존 SSH 키를 그대로 복사하지 않는 설계
+
+**해결**
+
+1. 기존 서버에서 비밀번호 인증 임시 허용:
+
+```bash
+sudo sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
+sudo systemctl restart sshd
+```
+
+2. NCP 콘솔에서 서버 이미지 생성
+3. 새 서버에서 SSH 키 재설정 후 비밀번호 인증 다시 비활성화
+
+<br>
+
+---
+
+### [배포] Staging 환경 구축 - Terraform NIC 중복
+
+> 2026-02-03
+
+**증상**
+
+```
+Error: Status: 400 Bad Request, Body: {
+    "returnCode": "1002017",
+    "returnMessage": "Duplicate network interface name found."
+}
+```
+
+**원인**
+
+NCP 콘솔에서 이미 동일한 이름의 Network Interface가 생성되어 있음
+
+**해결**
+
+기존 리소스를 Terraform state로 import:
+
+```bash
+terraform import ncloud_network_interface.staging_app 5211535
+terraform import ncloud_network_interface.staging_db 5211544
+```
+
+<br>
+
+---
+
+### [배포] Staging 환경 구축 - SWAG SSL IPv6 오류
+
+> 2026-02-03
+
+**증상**
+
+SWAG 컨테이너 시작 시 nginx 오류:
+
+```
+nginx: [emerg] socket() [::]:80 failed (97: Address family not supported by protocol)
+```
+
+**원인**
+
+NCP 서버에서 IPv6가 비활성화되어 있는데 nginx가 IPv6 리스닝 시도
+
+**해결**
+
+IPv6 리스닝 비활성화:
+
+```bash
+sed -i 's/listen \[::\]:80/# listen [::]:80/g' /data/swag/nginx/site-confs/default.conf
+sed -i 's/listen \[::\]:443/# listen [::]:443/g' /data/swag/nginx/site-confs/default.conf
+docker restart swag
+```
+
+<br>
+
+---
+
+### [배포] Staging 환경 구축 - deploy.sh local 키워드 오류
+
+> 2026-02-03
+
+**증상**
+
+GitHub Actions에서 deploy.sh 실행 시:
+
+```
+scripts/deploy.sh: line 135: local: can only be used in a function
+```
+
+**원인**
+
+Bash에서 `local` 키워드는 함수 내부에서만 사용 가능한데, 함수 외부에서 사용함
+
+**해결**
+
+`local` 키워드 제거:
+
+```bash
+# Before
+local key_name="DOTENV_PRIVATE_KEY_${ENVIRONMENT^^}"
+
+# After
+key_name="DOTENV_PRIVATE_KEY_${ENVIRONMENT^^}"
+```
+
+**관련 커밋**
+
+- `3b24a96` fix: deploy.sh에서 local 키워드를 함수 외부에서 사용한 문법 오류 수정
+
+<br>
+
+---
+
+### [배포] Staging 환경 구축 - .env.staging 파일 손상
+
+> 2026-02-03
+
+**증상**
+
+Docker Compose에서 환경 변수 파싱 실패. 리소스 제한 값(CPU_LIMIT, MEMORY_LIMIT)이 비어 있음.
+
+**원인**
+
+.env.staging 파일 시작 부분에 garbage 데이터(비정상적인 바이너리 데이터)가 포함되어 있어 파서가 올바르게 읽지 못함
+
+**해결**
+
+파일 시작 부분의 garbage 데이터 수동 제거 후 정상 구조로 복원:
+
+```
+#/-------------------[DOTENV_PUBLIC_KEY]--------------------/
+#/            public-key encryption for .env files          /
+#/       [how it works](https://dotenvx.com/encryption)     /
+#/----------------------------------------------------------/
+DOTENV_PUBLIC_KEY_STAGING="032ccfc5..."
+```
+
+**관련 커밋**
+
+- `0a758c1` fix: .env.staging 파일 구조 정리
+
+<br>
+
+---
+
+### [배포] Staging 환경 구축 - dotenvx 키 이름 불일치
+
+> 2026-02-03
+
+**증상**
+
+dotenvx가 .env.staging 파일을 복호화하지 못함
+
+**원인**
+
+.env.keys 파일에서 staging 키의 이름이 잘못 설정됨:
+
+```bash
+# 잘못된 설정
+DOTENV_PRIVATE_KEY_PRODUCTION=d2b73c6be24...
+
+# 올바른 설정
+DOTENV_PRIVATE_KEY_STAGING=d2b73c6be24...
+```
+
+production 설정을 복사하여 staging을 만들 때, 키 이름 변경을 누락함
+
+**해결**
+
+.env.keys 파일에서 키 이름을 `DOTENV_PRIVATE_KEY_STAGING`으로 수정
+
+**관련 커밋**
+
+- `9be96f3` fix: staging 환경에서 DOTENV 키 참조 오류 수정
+
+<br>
+
+---
+
+### [배포] Staging 환경 구축 - PostgreSQL 스키마 권한
+
+> 2026-02-03
+
+**증상**
+
+Prisma 마이그레이션 실행 시:
+
+```
+ERROR: permission denied for schema public
+```
+
+**원인**
+
+- PostgreSQL 15부터 public 스키마의 기본 CREATE 권한이 revoke됨
+- Production DB는 이전에 설정되어 있었지만, staging DB는 새로 생성되어 기본 설정 적용됨
+
+**해결**
+
+DB 서버에서 권한 부여:
+
+```bash
+sudo -u postgres psql -d bookstcamp_staging -c "GRANT ALL ON SCHEMA public TO bookstcamp;"
+```
+
+<br>
+
+---
+
+### [배포] K6 Staging 테스트 - JWT/Redis 인증 실패
+
+> 2026-02-03
+
+**증상**
+
+Staging 환경에서 k6 부하 테스트 실행 시 100% 실패:
+
+```
+http_req_failed................: 100.00% ✗ 200      ✓ 0
+status: 403 "예약 권한이 없습니다"
+status: 401 "Unauthorized"
+```
+
+**원인**
+
+`k6/scripts/setup-load-test.ts`가 환경변수에 대해 fallback 값을 제공하는 설계:
+
+```typescript
+const JWT_SECRET = process.env.JWT_SECRET || "development-secret-key-not-for-production";
+const REDIS_PASSWORD = process.env.REDIS_PASSWORD || "redis123";
+const REDIS_CONTAINER = process.env.REDIS_CONTAINER || "bookstcamp-redis-1";
+```
+
+SSH로 staging 서버에서 스크립트 실행 시 환경변수가 미설정되어 기본값 사용 → 실제 서버 설정과 불일치
+
+**3가지 인증 레이어 불일치**:
+
+| 환경변수 | 문제 | 결과 |
+|---------|------|------|
+| JWT_SECRET | 기본값으로 토큰 서명 | 401 Unauthorized |
+| REDIS_PASSWORD | Redis 접속 실패, 대기열 토큰 미저장 | 403 예약 권한 없음 |
+| REDIS_CONTAINER | 컨테이너 이름 불일치 | 연결 실패 |
+
+**해결**
+
+`k6/scripts/staging-reset.sh` 스크립트 생성하여 Docker 컨테이너에서 환경변수 추출:
+
+```bash
+ssh -i "$SSH_KEY" root@"$HOST" << EOF
+# Docker 컨테이너에서 환경변수 가져오기
+export DATABASE_URL=\$(docker exec bookstcamp-staging-backend-1 printenv DATABASE_URL)
+export JWT_SECRET=\$(docker exec bookstcamp-staging-backend-1 printenv JWT_SECRET)
+export REDIS_PASSWORD=\$(docker exec bookstcamp-staging-backend-1 printenv REDIS_PASSWORD)
+export REDIS_CONTAINER=bookstcamp-redis
+
+npx tsx setup-load-test.ts
+EOF
+
+# 토큰 파일 동기화
+scp root@"$HOST":~/bookstcamp/k6/test-tokens.json ./k6/test-tokens.json
+```
+
+**추가 이슈: 이벤트 날짜 만료**
+
+setup-load-test.ts가 생성하는 이벤트의 reservationCloseTime이 1시간 범위로 설정되어, 시간이 지나면 "예약 기간이 아닙니다" 오류 발생
+
+```bash
+# DB에서 날짜 수정
+sudo -u postgres psql -d bookstcamp_staging -c "
+  UPDATE \"Event\"
+  SET \"reservationOpenTime\" = NOW(),
+      \"reservationCloseTime\" = NOW() + INTERVAL '30 days'
+  WHERE id IN (100, 102);
+"
+```
+
+**결과**
+
+```
+checks.........................: 100.00% ✓ 5        ✗ 0
+http_req_failed................: 0.00%   ✓ 0        ✗ 5
+```
+
+**관련 PR**
+
+- #224 k6 staging 환경 부하 테스트 인프라 구축
 
 <br>
 
