@@ -964,6 +964,32 @@ defaultJobOptions: {
 
 > 프로덕션과 동일한 구조의 Staging 환경 구축 과정에서 발생한 이슈들
 
+### Staging 환경 정보
+
+| 항목 | 값 |
+|------|-----|
+| App Server | 175.45.192.131 (public) / 10.0.0.9 (internal) |
+| DB Server | 10.0.0.10 (internal) |
+| Domain | bookstcamp-staging.duckdns.org |
+| 배포 트리거 | `staging` 브랜치 push → GitHub Actions |
+
+### 전체 해결 순서
+
+```
+1. SSH 접속 문제 → 비밀번호 인증 임시 허용 후 이미지 생성
+2. Terraform NIC 중복 → terraform import로 기존 리소스 가져오기
+3. SWAG IPv6 오류 → sed로 IPv6 리스닝 비활성화
+4. deploy.sh 문법 오류 → local 키워드 제거
+5. .env.staging 손상 → garbage 데이터 수동 제거
+6. dotenvx 키 이름 불일치 → PRODUCTION → STAGING 이름 변경
+7. PostgreSQL 권한 오류 → GRANT ALL ON SCHEMA public
+8. K6 인증 실패 (7단계) → Docker에서 환경변수 추출 + 토큰 동기화
+```
+
+<br>
+
+---
+
 ### [배포] Staging 환경 구축 - SSH 접속 문제
 
 > 2026-02-03
@@ -972,23 +998,56 @@ defaultJobOptions: {
 
 NCP 서버 이미지로 생성한 Staging 서버에 SSH 접속 시 비밀번호를 요구함.
 
+```bash
+$ ssh root@175.45.192.131
+root@175.45.192.131's password:   # 비밀번호 인증 요구
+```
+
 **원인**
 
 - 기존 프로덕션 서버에 브루트포스 방지를 위해 비밀번호 인증이 비활성화되어 있음
 - 서버 이미지 생성 시 SSH 키 쌍의 암호화/복호화 키가 새 서버에서 유효하지 않음
 - NCP 서버 이미지는 보안상 기존 SSH 키를 그대로 복사하지 않는 설계
 
+> "지금 서버에 브루트포스 방지용으로 비밀번호로 접속이 안되게 해놨거든? 이거 설정 잠깐 빼야 하나?"
+>
+> "내가 보니까 서버 이미지 뜨면 복호화 키랑 암호화 키가 매칭이 안되어서 그런가 본데"
+
 **해결**
 
 1. 기존 서버에서 비밀번호 인증 임시 허용:
 
 ```bash
-sudo sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
+# /etc/ssh/sshd_config 수정
+sudo vi /etc/ssh/sshd_config
+
+# 변경 내용
+PasswordAuthentication yes
+
+# SSH 서비스 재시작
 sudo systemctl restart sshd
 ```
 
-2. NCP 콘솔에서 서버 이미지 생성
-3. 새 서버에서 SSH 키 재설정 후 비밀번호 인증 다시 비활성화
+2. NCP 콘솔에서 서버 이미지 생성 (App 서버, DB 서버)
+
+3. 이미지로 새 서버 생성 후 SSH 키 재설정
+
+4. 비밀번호 인증 다시 비활성화:
+
+```bash
+# /etc/ssh/sshd_config 수정
+PasswordAuthentication no
+
+# SSH 서비스 재시작
+sudo systemctl restart sshd
+```
+
+**체크리스트**
+
+- [ ] 비밀번호 인증 임시 허용
+- [ ] 이미지 생성
+- [ ] 새 서버에서 SSH 키 설정
+- [ ] 비밀번호 인증 재비활성화
 
 <br>
 
@@ -1000,25 +1059,40 @@ sudo systemctl restart sshd
 
 **증상**
 
+Terraform apply 실행 시 Network Interface 중복 이름 오류 발생:
+
 ```
-Error: Status: 400 Bad Request, Body: {
-    "returnCode": "1002017",
-    "returnMessage": "Duplicate network interface name found."
-}
+│ Error: Status: 400 Bad Request, Body: {
+│     "returnCode": "1002017",
+│     "returnMessage": "Duplicate network interface name found."
+│   }
+│   on main.tf line 145, in resource "ncloud_network_interface" "staging_db":
+│  145: resource "ncloud_network_interface" "staging_db" {
 ```
 
 **원인**
 
-NCP 콘솔에서 이미 동일한 이름의 Network Interface가 생성되어 있음
+- NCP 콘솔에서 이미 동일한 이름의 Network Interface가 수동으로 생성되어 있음
+- Terraform state에는 해당 리소스가 없어서 새로 생성 시도
+- NCP는 NIC 이름 중복을 허용하지 않음
 
 **해결**
 
 기존 리소스를 Terraform state로 import:
 
 ```bash
+# NCP 콘솔에서 NIC ID 확인 후 import
 terraform import ncloud_network_interface.staging_app 5211535
 terraform import ncloud_network_interface.staging_db 5211544
+
+# state 동기화 확인 후 apply
+terraform apply
 ```
+
+**주의사항**
+
+- Network Interface 이름 변경 금지 (`lifecycle { ignore_changes = [name] }`)
+- `terraform plan`에서 `# forces replacement` 표시되면 서버 재생성될 수 있으므로 주의
 
 <br>
 
@@ -1027,6 +1101,13 @@ terraform import ncloud_network_interface.staging_db 5211544
 ### [배포] Staging 환경 구축 - SWAG SSL IPv6 오류
 
 > 2026-02-03
+
+**배경**
+
+스테이징 서버에 HTTPS 접속을 위한 SSL 인증서 설정 필요. 기존 프로덕션 서버 이미지를 사용했으나 도메인이 다르므로 인증서 재발급 필요.
+
+- **도메인**: `bookstcamp-staging.duckdns.org`
+- **인증서 제공자**: ZeroSSL (Let's Encrypt 대신 선택)
 
 **증상**
 
@@ -1040,15 +1121,56 @@ nginx: [emerg] socket() [::]:80 failed (97: Address family not supported by prot
 
 NCP 서버에서 IPv6가 비활성화되어 있는데 nginx가 IPv6 리스닝 시도
 
-**해결**
+**해결 과정**
 
-IPv6 리스닝 비활성화:
+1. 기존 nginx/SWAG 컨테이너 정리:
+
+```bash
+docker stop bookstcamp-nginx swag 2>/dev/null
+docker rm bookstcamp-nginx swag 2>/dev/null
+rm -rf /data/swag
+```
+
+2. SWAG 컨테이너 실행 (ZeroSSL + DuckDNS):
+
+```bash
+docker run -d \
+  --name swag \
+  --cap-add=NET_ADMIN \
+  -e PUID=1000 \
+  -e PGID=1000 \
+  -e TZ=Asia/Seoul \
+  -e URL=bookstcamp-staging.duckdns.org \
+  -e VALIDATION=duckdns \
+  -e DUCKDNSTOKEN=<your-token> \
+  -e CERTPROVIDER=zerossl \
+  -e EMAIL=<your-email> \
+  -p 80:80 \
+  -p 443:443 \
+  -v /data/swag:/config \
+  --restart unless-stopped \
+  lscr.io/linuxserver/swag
+```
+
+3. IPv6 리스닝 비활성화:
 
 ```bash
 sed -i 's/listen \[::\]:80/# listen [::]:80/g' /data/swag/nginx/site-confs/default.conf
 sed -i 's/listen \[::\]:443/# listen [::]:443/g' /data/swag/nginx/site-confs/default.conf
 docker restart swag
 ```
+
+4. 인증서 발급 확인:
+
+```bash
+docker logs swag --tail 50
+# Certificate is saved at: /config/etc/letsencrypt/live/bookstcamp-staging.duckdns.org/fullchain.pem
+
+curl -I https://bookstcamp-staging.duckdns.org
+# HTTP/2 200
+```
+
+**참고**: ZeroSSL은 이메일 등록이 필요함 (Let's Encrypt와 달리)
 
 <br>
 
@@ -1096,11 +1218,23 @@ key_name="DOTENV_PRIVATE_KEY_${ENVIRONMENT^^}"
 
 **증상**
 
-Docker Compose에서 환경 변수 파싱 실패. 리소스 제한 값(CPU_LIMIT, MEMORY_LIMIT)이 비어 있음.
+Docker Compose에서 환경 변수 파싱 실패:
+
+```
+'services[frontend].deploy.resources.limits.cpus' strconv.ParseFloat: parsing "": invalid syntax
+```
+
+리소스 제한 값(CPU_LIMIT, MEMORY_LIMIT 등)이 비어 있어 Docker Compose가 실행 불가.
 
 **원인**
 
-.env.staging 파일 시작 부분에 garbage 데이터(비정상적인 바이너리 데이터)가 포함되어 있어 파서가 올바르게 읽지 못함
+.env.staging 파일 시작 부분에 garbage 데이터(비정상적인 바이너리 데이터)가 포함되어 있어 파서가 올바르게 읽지 못함.
+
+**손상된 파일 예시 (첫 부분)**:
+```
+[garbage characters/binary data]
+#/-------------------[DOTENV_PUBLIC_KEY]--------------------/
+```
 
 **해결**
 
@@ -1111,7 +1245,19 @@ Docker Compose에서 환경 변수 파싱 실패. 리소스 제한 값(CPU_LIMIT
 #/            public-key encryption for .env files          /
 #/       [how it works](https://dotenvx.com/encryption)     /
 #/----------------------------------------------------------/
-DOTENV_PUBLIC_KEY_STAGING="032ccfc5..."
+DOTENV_PUBLIC_KEY_STAGING="032ccfc5a42a16b354984f3142caf943981a5af0b56e80a682ee1394775e82953e"
+
+# .env.staging
+DATABASE_URL="encrypted:..."
+```
+
+**검증 방법**:
+```bash
+# 파일 시작 부분 확인
+head -5 .env.staging
+
+# dotenvx로 파싱 가능한지 확인
+npx dotenvx get DATABASE_URL -f .env.staging
 ```
 
 **관련 커밋**
@@ -1128,25 +1274,57 @@ DOTENV_PUBLIC_KEY_STAGING="032ccfc5..."
 
 **증상**
 
-dotenvx가 .env.staging 파일을 복호화하지 못함
+dotenvx가 .env.staging 파일을 복호화하지 못함. 환경변수 값이 빈 값으로 반환됨.
+
+```bash
+$ npx dotenvx get DATABASE_URL -f .env.staging
+# (빈 출력)
+```
 
 **원인**
 
 .env.keys 파일에서 staging 키의 이름이 잘못 설정됨:
 
 ```bash
-# 잘못된 설정
-DOTENV_PRIVATE_KEY_PRODUCTION=d2b73c6be24...
+# 잘못된 설정 (.env.keys)
+# .env.staging
+DOTENV_PRIVATE_KEY_PRODUCTION=d2b73c6be24...   # 이름이 PRODUCTION으로 되어 있음!
 
 # 올바른 설정
 DOTENV_PRIVATE_KEY_STAGING=d2b73c6be24...
 ```
 
-production 설정을 복사하여 staging을 만들 때, 키 이름 변경을 누락함
+production 설정을 복사하여 staging을 만들 때, 키 이름 변경을 누락함.
+
+**디버깅 과정**
+
+dotenvx 실행 시 export 명령어 사용 여부에 대한 혼란이 있었음:
+
+> "export 하지 말고 그냥 다시 해봐"
+>
+> "pnpm 써" (npx 대신 pnpm 사용 권장)
+>
+> "dotenv 그냥 쓰면 안돼 npx 를 붙이던 pnpm으로 하던 해야지"
 
 **해결**
 
-.env.keys 파일에서 키 이름을 `DOTENV_PRIVATE_KEY_STAGING`으로 수정
+.env.keys 파일에서 키 이름을 `DOTENV_PRIVATE_KEY_STAGING`으로 수정:
+
+```bash
+# .env.staging
+DOTENV_PRIVATE_KEY_STAGING=d2b73c6be24ec6a4f0498c4d32e81e48dcb637947e1edf50bfc768a0d53bbefd
+```
+
+**검증**:
+```bash
+$ npx dotenvx run -f .env.keys -- pnpm db:migrate:local
+# [dotenvx@1.51.4] injecting env (40)
+```
+
+**새 환경 추가 시 체크리스트**:
+- [ ] `.env.{환경}` 파일 생성
+- [ ] `.env.keys`에 `DOTENV_PRIVATE_KEY_{환경}` 추가
+- [ ] GitHub Secrets에 `DOTENV_PRIVATE_KEY_{환경}` 추가
 
 **관련 커밋**
 
@@ -1162,16 +1340,37 @@ production 설정을 복사하여 staging을 만들 때, 키 이름 변경을 �
 
 **증상**
 
-Prisma 마이그레이션 실행 시:
+Prisma 마이그레이션 실행 시 권한 오류:
 
 ```
 ERROR: permission denied for schema public
 ```
 
+**환경 정보**:
+- DATABASE_URL에서 사용하는 DB 사용자: `bookstcamp`
+- 데이터베이스: `bookstcamp_staging`
+- PostgreSQL 버전: 15 이상
+
 **원인**
 
-- PostgreSQL 15부터 public 스키마의 기본 CREATE 권한이 revoke됨
-- Production DB는 이전에 설정되어 있었지만, staging DB는 새로 생성되어 기본 설정 적용됨
+PostgreSQL 15부터 public 스키마의 기본 CREATE 권한이 revoke됨.
+
+**스키마 권한 확인**:
+```bash
+sudo -u postgres psql -d bookstcamp_staging -c "\dn+ public"
+```
+
+**결과**:
+```
+  Name  |  Owner   | Access privileges |      Description
+--------+----------+-------------------+------------------------
+ public | postgres | postgres=UC/postgres+| standard public schema
+        |          | =U/postgres        |
+```
+
+→ `bookstcamp` 사용자에게 public 스키마에 대한 CREATE 권한이 없음
+
+Production DB는 이전에 설정되어 있었지만, staging DB는 새로 생성되어 PostgreSQL 15 기본 설정이 적용됨.
 
 **해결**
 
@@ -1179,6 +1378,16 @@ DB 서버에서 권한 부여:
 
 ```bash
 sudo -u postgres psql -d bookstcamp_staging -c "GRANT ALL ON SCHEMA public TO bookstcamp;"
+```
+
+> "권한 주니까 된다"
+
+**새 데이터베이스 생성 시 권한 부여 스크립트**:
+```sql
+CREATE DATABASE bookstcamp_{env};
+CREATE USER bookstcamp WITH PASSWORD '...';
+GRANT ALL ON SCHEMA public TO bookstcamp;
+GRANT ALL PRIVILEGES ON DATABASE bookstcamp_{env} TO bookstcamp;
 ```
 
 <br>
@@ -1189,21 +1398,32 @@ sudo -u postgres psql -d bookstcamp_staging -c "GRANT ALL ON SCHEMA public TO bo
 
 > 2026-02-03
 
-**증상**
+**배경**
 
-Staging 환경에서 k6 부하 테스트 실행 시 100% 실패:
+Staging 환경 배포가 완료된 후, k6 부하 테스트를 실행하기 위한 인프라 구축. 로컬 환경에서는 정상 작동하는 k6 테스트가 staging 환경에서는 100% 실패.
 
-```
-http_req_failed................: 100.00% ✗ 200      ✓ 0
-status: 403 "예약 권한이 없습니다"
-status: 401 "Unauthorized"
-```
+**요구사항**:
+- 로컬처럼 단일 pnpm 명령어(`pnpm k6:staging:competition`)로 테스트 실행
+- 테스트 실행 전 데이터 자동 초기화 (SSH로 staging 서버에서 실행)
 
-**원인**
+**증상 - 7단계 에러 순차 발생**
+
+| 단계 | 에러 | 원인 |
+|------|------|------|
+| 0 | `DATABASE_URL 환경변수가 필요합니다` | 환경변수 미설정 |
+| 1 | `403 "예약 권한이 없습니다"` | 토큰 파일 불일치 |
+| 2 | `401 "Unauthorized"` | JWT_SECRET 기본값 사용 |
+| 3 | `403 "예약 권한이 없습니다"` | Redis 토큰 미저장 |
+| 4 | `connect ECONNREFUSED` | 컨테이너 이름 불일치 |
+| 5 | `400 "예약 기간이 아닙니다"` | 이벤트 날짜 만료 |
+| 6 | `ESLint 플러그인 못 찾음` | frontend 의존성 누락 |
+
+**근본 원인**
 
 `k6/scripts/setup-load-test.ts`가 환경변수에 대해 fallback 값을 제공하는 설계:
 
 ```typescript
+// 문제가 된 코드들
 const JWT_SECRET = process.env.JWT_SECRET || "development-secret-key-not-for-production";
 const REDIS_PASSWORD = process.env.REDIS_PASSWORD || "redis123";
 const REDIS_CONTAINER = process.env.REDIS_CONTAINER || "bookstcamp-redis-1";
@@ -1217,14 +1437,47 @@ SSH로 staging 서버에서 스크립트 실행 시 환경변수가 미설정되
 |---------|------|------|
 | JWT_SECRET | 기본값으로 토큰 서명 | 401 Unauthorized |
 | REDIS_PASSWORD | Redis 접속 실패, 대기열 토큰 미저장 | 403 예약 권한 없음 |
-| REDIS_CONTAINER | 컨테이너 이름 불일치 | 연결 실패 |
+| REDIS_CONTAINER | 컨테이너 이름 불일치 (`bookstcamp-redis-1` vs `bookstcamp-redis`) | 연결 실패 |
 
-**해결**
+**인증 흐름 다이어그램**:
 
-`k6/scripts/staging-reset.sh` 스크립트 생성하여 Docker 컨테이너에서 환경변수 추출:
+```
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│  k6 테스트      │     │  NestJS 서버    │     │  Redis          │
+│  (로컬 실행)    │     │  (staging)      │     │  (staging)      │
+└────────┬────────┘     └────────┬────────┘     └────────┬────────┘
+         │                       │                       │
+         │  1. JWT 토큰으로 요청  │                       │
+         │──────────────────────>│                       │
+         │                       │  2. JWT 검증          │
+         │                       │  (JWT_SECRET 필요)    │
+         │                       │                       │
+         │                       │  3. 대기열 토큰 확인   │
+         │                       │──────────────────────>│
+         │                       │  4. 토큰 존재 여부    │
+         │                       │<──────────────────────│
+         │  5. 성공/실패 응답    │                       │
+         │<──────────────────────│                       │
+```
+
+**해결 과정**
+
+1. **Docker에서 환경변수 추출**: `docker exec ... printenv`로 실제 값 가져오기
+2. **토큰 파일 동기화**: `scp`로 staging에서 생성된 토큰 파일 다운로드
+3. **컨테이너 이름 수정**: `REDIS_CONTAINER=bookstcamp-redis`
+
+**최종 스크립트** (`k6/scripts/staging-reset.sh`):
 
 ```bash
-ssh -i "$SSH_KEY" root@"$HOST" << EOF
+#!/bin/bash
+set -e
+
+SSH_KEY="${STAGING_SSH_KEY:-$HOME/Desktop/ncloud-bookstcamp-authkey.pem}"
+HOST="${STAGING_HOST:-175.45.192.131}"
+
+ssh -i "$SSH_KEY" -o StrictHostKeyChecking=no root@"$HOST" << EOF
+cd ~/bookstcamp/k6/scripts
+
 # Docker 컨테이너에서 환경변수 가져오기
 export DATABASE_URL=\$(docker exec bookstcamp-staging-backend-1 printenv DATABASE_URL)
 export JWT_SECRET=\$(docker exec bookstcamp-staging-backend-1 printenv JWT_SECRET)
@@ -1234,16 +1487,28 @@ export REDIS_CONTAINER=bookstcamp-redis
 npx tsx setup-load-test.ts
 EOF
 
-# 토큰 파일 동기화
-scp root@"$HOST":~/bookstcamp/k6/test-tokens.json ./k6/test-tokens.json
+# 토큰 파일 다운로드
+scp -i "$SSH_KEY" root@"$HOST":~/bookstcamp/k6/test-tokens.json ./k6/test-tokens.json
 ```
 
 **추가 이슈: 이벤트 날짜 만료**
 
-setup-load-test.ts가 생성하는 이벤트의 reservationCloseTime이 1시간 범위로 설정되어, 시간이 지나면 "예약 기간이 아닙니다" 오류 발생
+setup-load-test.ts가 생성하는 이벤트의 reservationCloseTime이 1시간 범위로 설정되어, 시간이 지나면 "예약 기간이 아닙니다" 오류 발생.
+
+**사용자 실수 에피소드** (SQL을 bash에서 직접 실행):
 
 ```bash
-# DB에서 날짜 수정
+root@bookstcamp-staging-db:~# -- 테스트 이벤트 날짜를 1년 후까지 연장
+UPDATE "Event"
+...
+--: command not found
+UPDATE: command not found
+```
+
+→ SQL은 psql 내에서 실행해야 함
+
+**해결**:
+```bash
 sudo -u postgres psql -d bookstcamp_staging -c "
   UPDATE \"Event\"
   SET \"reservationOpenTime\" = NOW(),
@@ -1255,9 +1520,49 @@ sudo -u postgres psql -d bookstcamp_staging -c "
 **결과**
 
 ```
-checks.........................: 100.00% ✓ 5        ✗ 0
-http_req_failed................: 0.00%   ✓ 0        ✗ 5
+█ RESULTS
+     ✓ reservation successful
+
+     checks.........................: 100.00% ✓ 5        ✗ 0
+     http_req_duration..............: avg=89.23ms
+     http_req_failed................: 0.00%   ✓ 0        ✗ 5
 ```
+
+**디버깅 명령어 모음**:
+
+```bash
+# Redis 토큰 확인
+ssh root@175.45.192.131 "docker exec bookstcamp-redis redis-cli KEYS '*token*'"
+
+# 환경변수 전체 확인
+ssh root@175.45.192.131 "docker exec bookstcamp-staging-backend-1 printenv | grep -E '(JWT|REDIS|DATABASE)'"
+
+# Docker 컨테이너 목록 확인
+ssh root@175.45.192.131 "docker ps --format 'table {{.Names}}\t{{.Status}}'"
+```
+
+**5 Whys 분석**
+
+1. **Why**: 왜 예약 요청이 403으로 실패했는가?
+   → 서버가 대기열 토큰을 검증했는데 Redis에 토큰이 없었음
+
+2. **Why**: 왜 Redis에 토큰이 없었는가?
+   → setup-load-test.ts가 Redis에 토큰을 저장하지 못함 (REDIS_PASSWORD 불일치)
+
+3. **Why**: 왜 REDIS_PASSWORD가 불일치했는가?
+   → 환경변수 미설정 시 기본값 "redis123" 사용, staging은 다른 비밀번호 사용
+
+4. **Why**: 왜 환경변수가 설정되지 않았는가?
+   → SSH heredoc 내에서 Docker 컨테이너의 환경변수를 명시적으로 추출하지 않음
+
+5. **Why**: 왜 그런 설계가 되었는가?
+   → 로컬 개발 환경에서는 .env 파일로 환경변수가 자동 로드되어 문제가 없었음
+
+**교훈**
+
+- 필수 환경변수는 fallback 없이 에러를 발생시키는 것이 나음
+- 또는 fallback 사용 시 경고 로그 출력
+- 원격 서버 실행 시나리오를 항상 고려해야 함
 
 **관련 PR**
 
